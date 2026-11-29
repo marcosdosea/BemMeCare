@@ -22,6 +22,8 @@ public class ResponderAnamneseService : IResponderAnamneseService
         var agendamento = context.Agendamentos
             .AsNoTracking()
             .Include(item => item.Agendamentoservicos)
+            .Include(item => item.Profissional)
+                .ThenInclude(item => item.IdPessoaNavigation)
             .FirstOrDefault(item =>
                 item.Id == idAgendamento &&
                 item.IdPessoaCliente == idPessoaCliente &&
@@ -57,6 +59,7 @@ public class ResponderAnamneseService : IResponderAnamneseService
         {
             IdServico = servicoProfissional.IdServico,
             NomeServico = servicoProfissional.IdServicoNavigation.Nome,
+            NomeProfissional = agendamento.Profissional.IdPessoaNavigation.Nome,
             UrlFormulario = servicoProfissional.FormAnamnese
         };
     }
