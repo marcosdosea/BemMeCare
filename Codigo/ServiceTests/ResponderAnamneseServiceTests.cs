@@ -67,6 +67,7 @@ public class ResponderAnamneseServiceTests
         Assert.IsNotNull(formulario);
         Assert.AreEqual(10u, formulario.IdServico);
         Assert.AreEqual("Corte", formulario.NomeServico);
+        Assert.AreEqual("Pessoa 1", formulario.NomeProfissional);
         Assert.AreEqual("https://forms.gle/corte", formulario.UrlFormulario);
     }
 

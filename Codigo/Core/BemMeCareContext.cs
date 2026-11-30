@@ -409,7 +409,7 @@ public partial class BemMeCareContext : DbContext
             entity.Property(e => e.Duracao).HasColumnName("duracao");
             entity.Property(e => e.ExigeAnamnese).HasColumnName("exigeAnamnese");
             entity.Property(e => e.FormAnamnese)
-                .HasMaxLength(95)
+                .HasMaxLength(255)
                 .HasColumnName("formAnamnese");
             entity.Property(e => e.PercentualSinal).HasColumnName("percentualSinal");
             entity.Property(e => e.Preco)
