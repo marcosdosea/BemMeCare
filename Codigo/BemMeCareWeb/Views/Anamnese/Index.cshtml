@@ -12,6 +12,11 @@
 
 <h1>Serviços vinculados</h1>
 
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+}
+
 <form asp-action="AdicionarServico" method="post" class="d-flex align-items-center justify-content-between gap-3 my-3">
     <input type="hidden" name="idProfissional" value="@idProfissional" />
     <select name="idServico" class="form-select" style="max-width: 450px;" @(servicosDisponiveis.Any() ? "" : "disabled")>
@@ -59,7 +64,7 @@
                     <input type="hidden" name="idProfissional" value="@item.IdProfissional" />
                     <input type="hidden" name="idServico" value="@item.IdServico" />
                     <input type="hidden" name="duracao" value="@(item.Duracao > 0 ? item.Duracao : 30)" />
-                    <input type="number" name="preco" step="0.01" min="0"
+                    <input type="number" name="preco" step="0.01" min="0" required
                            class="form-control form-control-sm" style="width: 120px;"
                            value="@item.Preco.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
                     <button type="submit" class="btn btn-sm btn-bmc-medio">Salvar</button>
@@ -95,7 +100,7 @@
                     <div style="max-width: 110px;">
                         <small>% do sinal</small>
                         <div class="input-group input-group-sm">
-                            <input type="number" name="percentualSinal" step="1" min="0" max="100"
+                            <input type="number" name="percentualSinal" step="1" min="0" max="100" required
                                    class="form-control form-control-sm"
                                    value="@item.PercentualSinal.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"
                                    onchange="this.form.submit()" />
