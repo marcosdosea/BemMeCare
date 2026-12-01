@@ -539,6 +539,47 @@ public class AnamneseControllerTests
     }
 
     [TestMethod]
+    public void EditarPreco_QuandoModelStateInvalido_DeveRetornarErroExplicitoENaoAlterarDados()
+    {
+        // Arrange (simula valor não numérico convertido para 0 pelo model binder com erro no ModelState)
+        var servicoExistente = ObterServicoAlvo();
+        profissionalServiceMock
+            .Setup(service => service.GetServicoProfissional(idProfissional, 3, idEstabelecimentoEsperado))
+            .Returns(servicoExistente);
+        controller.ModelState.AddModelError("preco", "O valor informado não é válido.");
+
+        // Act
+        var resultado = controller.EditarPreco(idProfissional, 3, 0m, 30);
+
+        // Assert
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreEqual(nameof(AnamneseController.Index), viewResult.ViewName);
+        Assert.IsFalse(controller.ModelState.IsValid);
+        Assert.IsTrue(controller.ModelState.ContainsKey(string.Empty));
+        Assert.AreEqual(70m, servicoExistente.Preco);
+
+        profissionalServiceMock.Verify(
+            service => service.UpdateDadosServicoProfissional(It.IsAny<Servicoprofissional>()),
+            Times.Never);
+    }
+
+    [TestMethod]
+    public void EditarPreco_QuandoPrecoNegativo_DeveRetornarErroExplicitoENaoChamarUpdate()
+    {
+        // Act
+        var resultado = controller.EditarPreco(idProfissional, 3, -15m, 30);
+
+        // Assert
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreEqual(nameof(AnamneseController.Index), viewResult.ViewName);
+        Assert.IsFalse(controller.ModelState.IsValid);
+
+        profissionalServiceMock.Verify(
+            service => service.UpdateDadosServicoProfissional(It.IsAny<Servicoprofissional>()),
+            Times.Never);
+    }
+
+    [TestMethod]
     public void EditarPreco_QuandoServicoNaoExiste_NaoDeveChamarUpdate()
     {
         // Act
@@ -598,6 +639,47 @@ public class AnamneseControllerTests
         profissionalServiceMock.Verify(
             service => service.UpdateDadosServicoProfissional(It.IsAny<Servicoprofissional>()),
             Times.Once);
+    }
+
+    [TestMethod]
+    public void EditarSinal_QuandoModelStateInvalido_DeveRetornarErroExplicitoENaoDesativarSinal()
+    {
+        // Arrange (simula percentual inválido chegando como 0 com erro no ModelState)
+        var servicoExistente = ObterServicoAlvo();
+        profissionalServiceMock
+            .Setup(service => service.GetServicoProfissional(idProfissional, 3, idEstabelecimentoEsperado))
+            .Returns(servicoExistente);
+        controller.ModelState.AddModelError("percentualSinal", "O valor informado não é válido.");
+
+        // Act
+        var resultado = controller.EditarSinal(idProfissional, 3, "TODO_AGENDAMENTO", 0f);
+
+        // Assert
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreEqual(nameof(AnamneseController.Index), viewResult.ViewName);
+        Assert.IsFalse(controller.ModelState.IsValid);
+        Assert.IsTrue(controller.ModelState.ContainsKey(string.Empty));
+        Assert.AreEqual(50f, servicoExistente.PercentualSinal);
+
+        profissionalServiceMock.Verify(
+            service => service.UpdateDadosServicoProfissional(It.IsAny<Servicoprofissional>()),
+            Times.Never);
+    }
+
+    [TestMethod]
+    public void EditarSinal_QuandoPercentualForaDoIntervalo_DeveRetornarErroExplicitoENaoChamarUpdate()
+    {
+        // Act
+        var resultado = controller.EditarSinal(idProfissional, 3, "TODO_AGENDAMENTO", 150f);
+
+        // Assert
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        Assert.AreEqual(nameof(AnamneseController.Index), viewResult.ViewName);
+        Assert.IsFalse(controller.ModelState.IsValid);
+
+        profissionalServiceMock.Verify(
+            service => service.UpdateDadosServicoProfissional(It.IsAny<Servicoprofissional>()),
+            Times.Never);
     }
 
     [TestMethod]
