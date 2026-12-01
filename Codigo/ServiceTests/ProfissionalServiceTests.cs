@@ -500,6 +500,26 @@ public class ProfissionalServiceTests
     }
 
     [TestMethod]
+    public void CreateServicoProfissional_QuandoQuandoPagarSinalInvalido_DeveLancarArgumentException()
+    {
+        // Arrange
+        var novoVinculo = new Servicoprofissional
+        {
+            IdProfissional = 2,
+            IdEstabelecimento = 1,
+            IdServico = 1,
+            QuandoPagarSinal = "VALOR_INVALIDO",
+            Duracao = 30
+        };
+
+        // Act & Assert
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            servicoProfissional.CreateServicoProfissional(novoVinculo));
+
+        Assert.AreEqual(3, contexto.Servicoprofissionals.Count());
+    }
+
+    [TestMethod]
     public void UpdateDadosServicoProfissional_QuandoServicoExiste_DeveAtualizarPrecoESinal()
     {
         // Arrange
@@ -525,6 +545,30 @@ public class ProfissionalServiceTests
         Assert.AreEqual(50u, salvo.Duracao);
         Assert.AreEqual((sbyte)1, salvo.ExigeAnamnese);
         Assert.AreEqual("https://forms.gle/abc123", salvo.FormAnamnese);
+    }
+
+    [TestMethod]
+    public void UpdateDadosServicoProfissional_QuandoQuandoPagarSinalInvalido_DeveLancarArgumentExceptionENaoAlterarDados()
+    {
+        // Arrange
+        var atualizacao = new Servicoprofissional
+        {
+            IdProfissional = 1,
+            IdEstabelecimento = 1,
+            IdServico = 1,
+            Preco = 120m,
+            PercentualSinal = 25f,
+            QuandoPagarSinal = "VALOR_INVALIDO",
+            Duracao = 50
+        };
+
+        // Act & Assert
+        Assert.ThrowsExactly<ArgumentException>(() =>
+            servicoProfissional.UpdateDadosServicoProfissional(atualizacao));
+
+        var salvo = ObterServicoSalvo(idServico: 1);
+        Assert.AreEqual(35m, salvo.Preco);
+        Assert.AreEqual("PRIMEIRO_AGENDAMENTO", salvo.QuandoPagarSinal);
     }
 
     [TestMethod]
