@@ -22,12 +22,7 @@ namespace BemMeCareWeb.Controllers
         // GET: AnamneseController
         public ActionResult Index(uint idProfissional)
         {
-            var idEstabelecimento = idEstabelecimentoProvisorio;
-            var listaProfissionalServicos = profissionalService.GetServicoProfissional(idProfissional, idEstabelecimento);
-            var listaProfissionalServicoViewModel = listaProfissionalServicos.ToViewModel();
-            ViewBag.IdProfissional = idProfissional;
-            ViewBag.NomesServicos = servicoService.GetAll(idEstabelecimento)
-                .ToDictionary(servico => servico.Id, servico => servico.Nome);
+            var listaProfissionalServicoViewModel = CarregarDadosIndex(idProfissional);
             return View(listaProfissionalServicoViewModel);
         }
 
@@ -108,7 +103,7 @@ namespace BemMeCareWeb.Controllers
                     return RedirectToAction(nameof(Create), new
                     {
                         idProfissional = profissionalServicoViewModel.IdProfissional,
-                        idServico = profissionalServicoViewModel.IdServico
+                        idServico = profissionalServicoViewModel.IdProfissional == 0 ? 0 : profissionalServicoViewModel.IdServico
                     });
                 }
 
@@ -149,10 +144,15 @@ namespace BemMeCareWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult EditarPreco(uint idProfissional, uint idServico, decimal preco, uint duracao = 30)
         {
+            if (!ModelState.IsValid || preco < 0)
+            {
+                return RetornarIndexComErro(idProfissional, "Não foi possível atualizar o preço. Informe um valor numérico válido.");
+            }
+
             var idEstabelecimento = idEstabelecimentoProvisorio;
             var profissionalServico = profissionalService.GetServicoProfissional(idProfissional, idServico, idEstabelecimento);
 
-            if (profissionalServico != null && preco >= 0)
+            if (profissionalServico != null)
             {
                 profissionalServico.Preco = preco;
                 if (duracao > 0)
@@ -169,19 +169,25 @@ namespace BemMeCareWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult EditarSinal(uint idProfissional, uint idServico, string quandoPagarSinal, float percentualSinal)
         {
+            var regraValida = quandoPagarSinal is "NENHUM" or "PRIMEIRO_AGENDAMENTO" or "TODO_AGENDAMENTO";
+            if (!ModelState.IsValid || !regraValida || percentualSinal < 0 || percentualSinal > 100)
+            {
+                return RetornarIndexComErro(idProfissional, "Não foi possível atualizar o sinal. Verifique os dados informados.");
+            }
+
             var idEstabelecimento = idEstabelecimentoProvisorio;
             var profissionalServico = profissionalService.GetServicoProfissional(idProfissional, idServico, idEstabelecimento);
 
             if (profissionalServico != null)
             {
-                if (quandoPagarSinal == "NENHUM" || percentualSinal <= 0)
+                if (quandoPagarSinal == "NENHUM" || percentualSinal == 0)
                 {
                     profissionalServico.PercentualSinal = 0f;
                     profissionalServico.QuandoPagarSinal = "PRIMEIRO_AGENDAMENTO";
                 }
                 else
                 {
-                    profissionalServico.PercentualSinal = Math.Clamp(percentualSinal, 0f, 100f);
+                    profissionalServico.PercentualSinal = percentualSinal;
                     profissionalServico.QuandoPagarSinal = quandoPagarSinal == "TODO_AGENDAMENTO"
                         ? "TODO_AGENDAMENTO"
                         : "PRIMEIRO_AGENDAMENTO";
@@ -198,6 +204,23 @@ namespace BemMeCareWeb.Controllers
         {
             profissionalService.DeleteServicoProfissional(idProfissional, idServico, idEstabelecimentoProvisorio);
             return RedirectToAction(nameof(Index), new { idProfissional });
+        }
+
+        private IEnumerable<ProfissionalServicoViewModel> CarregarDadosIndex(uint idProfissional)
+        {
+            var idEstabelecimento = idEstabelecimentoProvisorio;
+            var listaProfissionalServicos = profissionalService.GetServicoProfissional(idProfissional, idEstabelecimento);
+            ViewBag.IdProfissional = idProfissional;
+            ViewBag.NomesServicos = servicoService.GetAll(idEstabelecimento)
+                .ToDictionary(servico => servico.Id, servico => servico.Nome);
+            return listaProfissionalServicos.ToViewModel();
+        }
+
+        private ActionResult RetornarIndexComErro(uint idProfissional, string mensagemErro)
+        {
+            ModelState.AddModelError(string.Empty, mensagemErro);
+            var listaProfissionalServicoViewModel = CarregarDadosIndex(idProfissional);
+            return View(nameof(Index), listaProfissionalServicoViewModel);
         }
     }
 }

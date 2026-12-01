@@ -120,7 +120,7 @@ namespace Service
         /// <summary>
         /// Obtém um profissional pelo seu identificador incluindo categorias e serviços.
         /// </summary>
-        /// <param name="idProfissional">ID do profissional.</param>
+        /// <param name="idProfissional\">ID do profissional.</param>
         /// <returns>O profissional encontrado ou nulo.</returns>
         public Profissional? Get(uint idProfissional)
         {
@@ -211,6 +211,9 @@ namespace Service
         /// <param name="servicoProfissional">Vínculo de serviço a ser adicionado.</param>
         public void CreateServicoProfissional(Servicoprofissional servicoProfissional)
         {
+            servicoProfissional.QuandoPagarSinal ??= "PRIMEIRO_AGENDAMENTO";
+            ValidarQuandoPagarSinal(servicoProfissional.QuandoPagarSinal);
+
             var jaExiste = context.Servicoprofissionals.Any(sp =>
                 sp.IdProfissional == servicoProfissional.IdProfissional &&
                 sp.IdEstabelecimento == servicoProfissional.IdEstabelecimento &&
@@ -220,10 +223,6 @@ namespace Service
                 return;
 
             servicoProfissional.FormAnamnese ??= string.Empty;
-            if (string.IsNullOrWhiteSpace(servicoProfissional.QuandoPagarSinal))
-            {
-                servicoProfissional.QuandoPagarSinal = "PRIMEIRO_AGENDAMENTO";
-            }
 
             context.Servicoprofissionals.Add(servicoProfissional);
             context.SaveChanges();
@@ -236,6 +235,11 @@ namespace Service
         /// <param name="servicoProfissional">Dados atualizados do serviço do profissional.</param>
         public void UpdateDadosServicoProfissional(Servicoprofissional servicoProfissional)
         {
+            if (servicoProfissional.QuandoPagarSinal != null)
+            {
+                ValidarQuandoPagarSinal(servicoProfissional.QuandoPagarSinal);
+            }
+
             var existente = context.Servicoprofissionals.FirstOrDefault(sp =>
                 sp.IdProfissional == servicoProfissional.IdProfissional &&
                 sp.IdEstabelecimento == servicoProfissional.IdEstabelecimento &&
@@ -254,7 +258,7 @@ namespace Service
                 existente.PercentualSinal = servicoProfissional.PercentualSinal;
             }
 
-            if (!string.IsNullOrWhiteSpace(servicoProfissional.QuandoPagarSinal))
+            if (servicoProfissional.QuandoPagarSinal != null)
             {
                 existente.QuandoPagarSinal = servicoProfissional.QuandoPagarSinal;
             }
@@ -315,6 +319,16 @@ namespace Service
                 })
                 .OrderBy(p => p.Nome)
                 .ToList();
+        }
+
+        private static void ValidarQuandoPagarSinal(string quandoPagarSinal)
+        {
+            if (quandoPagarSinal is not ("PRIMEIRO_AGENDAMENTO" or "TODO_AGENDAMENTO"))
+            {
+                throw new ArgumentException(
+                    "Regra de pagamento do sinal inválida. Valores permitidos: PRIMEIRO_AGENDAMENTO ou TODO_AGENDAMENTO.",
+                    nameof(quandoPagarSinal));
+            }
         }
     }
 }
