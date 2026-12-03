@@ -24,6 +24,7 @@ namespace BemMeCareWeb
             builder.Services.AddTransient<IServicoService, ServicoService>();
             builder.Services.AddTransient<IHorarioService, HorarioService>();
             builder.Services.AddTransient<IAgendamentoDeClientesService, AgendamentoDeClientesService>();
+            builder.Services.AddTransient<IResponderAnamneseService, ResponderAnamneseService>();
             builder.Services.AddTransient<IDashboardService, DashboardService>();
             
             
