@@ -198,3 +198,28 @@ input[type="text"]:focus {
   gap: 0.75rem;
   margin-left: auto;
 }
+
+.bmc-opcao-horario {
+  background-color: #FFF7F0;
+  color: #6B1025;
+  border: 1px solid #E2C2BA;
+  border-radius: 0.5rem;
+  font: 600 17px "Roboto", sans-serif;
+  min-width: 120px;
+  padding: 0.65rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bmc-opcao-horario:hover {
+  background-color: #F5D7D1;
+  border-color: #A12A43;
+  color: #6B1025;
+}
+
+.btn-check:checked + .bmc-opcao-horario {
+  background-color: #A12A43;
+  border-color: #A12A43;
+  color: #FFFFFF;
+}
