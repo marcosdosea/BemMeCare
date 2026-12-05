@@ -1,0 +1,53 @@
+@model BemMeCareWeb.Models.AgendamentoResumoViewModel
+
+@{
+    ViewData["Title"] = "Agendamento - Resumo";
+    var dataFormatada = Model.Selecao.DataDoAgendamento?.ToString("yyyy-MM-dd") ?? string.Empty;
+    var horarioFormatado = Model.Selecao.HorarioAgendamento?.ToString("HH:mm") ?? string.Empty;
+    var servicosConcatenados = string.Join(", ", Model.Servicos.Select(s => s.Nome));
+
+    var queryServicos = string.Join("&", Model.Selecao.IdServicosSelecionados.Select(id => $"IdServicosSelecionados={id}"));
+    var urlVoltar = $"{Url.Action("Horario")}?IdProfissional={Model.Selecao.IdProfissional}&{queryServicos}&DataDoAgendamento={dataFormatada}";
+}
+
+<section class="bmc-painel" style="max-width: 760px; margin: 1.5rem auto;">
+    <header class="mb-4">
+        <h1 class="mb-3">Agendamento</h1>
+    </header>
+
+    <h2 class="h5 mb-3" style="color: #6B1025; font-weight: 600;">
+        Confirme seu agendamento
+    </h2>
+
+    <article class="bmc-tabela-card p-3 p-sm-4 mb-4 d-flex justify-content-between align-items-start flex-wrap gap-3"
+             style="color: #6B1025;"
+             aria-label="Resumo do agendamento">
+        <section>
+            <p class="mb-1" style="font-size: 1.15rem; font-weight: 600;">@servicosConcatenados</p>
+            <p class="mb-0" style="font-size: 0.98rem;">@Model.NomeProfissional</p>
+        </section>
+
+        <aside class="text-end ms-auto">
+            <p class="mb-1">@Html.DisplayFor(m => m.Selecao.DataDoAgendamento)</p>
+            <p class="mb-1">@Model.PeriodoAtendimento</p>
+            <p class="mb-0" style="font-size: 1.1rem; font-weight: 700;">@Model.PrecoTotalFormatado</p>
+        </aside>
+    </article>
+
+    <form asp-action="Create" method="post">
+        <input type="hidden" name="IdProfissional" value="@Model.Selecao.IdProfissional" />
+        @foreach (var idServico in Model.Selecao.IdServicosSelecionados)
+        {
+            <input type="hidden" name="IdServicosSelecionados" value="@idServico" />
+        }
+        <input type="hidden" name="DataDoAgendamento" value="@dataFormatada" />
+        <input type="hidden" name="HorarioAgendamento" value="@horarioFormatado" />
+
+        <footer>
+            <nav class="bmc-acoes" aria-label="Navegação do agendamento">
+                <a href="@urlVoltar" class="btn btn-bmc-secundario px-4 py-2">Voltar</a>
+                <button type="submit" class="btn btn-bmc-primario px-4 py-2">Confirmar</button>
+            </nav>
+        </footer>
+    </form>
+</section>
