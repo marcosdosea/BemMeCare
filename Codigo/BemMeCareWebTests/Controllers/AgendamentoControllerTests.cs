@@ -1,4 +1,4 @@
-﻿using BemMeCareWeb.Controllers;
+using BemMeCareWeb.Controllers;
 using BemMeCareWeb.Models;
 using Core;
 using Core.DTO;
@@ -214,6 +214,45 @@ public class AgendamentoControllerTests
                 It.IsAny<SelecaoAgendamentoDTO>(),
                 It.IsAny<uint>()),
             Times.Never);
+    }
+
+    [TestMethod]
+    public void Resumo_QuandoDadosValidos_DeveRetornarViewComResumoFormatado()
+    {
+        // Arrange
+        var dataAlvo = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
+        var horarioAlvo = new TimeOnly(9, 0);
+        var selecao = new SelecaoAgendamentoViewModel
+        {
+            IdProfissional = 1,
+            IdServicosSelecionados = [10u],
+            DataDoAgendamento = dataAlvo,
+            HorarioAgendamento = horarioAlvo
+        };
+
+        // Act
+        var resultado = controller.Resumo(selecao);
+
+        // Assert
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
+        var viewModel = Assert.IsInstanceOfType<AgendamentoResumoViewModel>(
+            viewResult.ViewData.Model);
+
+        Assert.AreSame(selecao, viewModel.Selecao);
+        Assert.AreEqual("Ana Paula", viewModel.NomeProfissional);
+        Assert.AreEqual(1, viewModel.Servicos.Count());
+        Assert.AreEqual(80.00m, viewModel.PrecoTotal);
+        Assert.AreEqual(60u, viewModel.DuracaoTotalEmMinutos);
+        Assert.AreEqual(horarioAlvo, viewModel.HorarioAtendimento);
+        Assert.AreEqual(new TimeOnly(10, 0), viewModel.HorarioTermino);
+        Assert.AreEqual("09:00-10:00", viewModel.PeriodoAtendimento);
+        Assert.AreEqual("R$ 80,00", viewModel.PrecoTotalFormatado);
+
+        agendamentoServiceMock.Verify(
+            service => service.GetResumoAgendamento(
+                It.IsAny<SelecaoAgendamentoDTO>(),
+                1),
+            Times.Once);
     }
 
     [TestMethod]
