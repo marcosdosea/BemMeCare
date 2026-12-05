@@ -68,7 +68,7 @@
         </fieldset>
     </form>
 
-    <form asp-action="Resumo" method="get" id="form-agendamento-horario">
+    <form asp-action="Resumo" method="get" id="form-agendamento-horario" class="bmc-form-etapa">
         <input type="hidden" name="IdProfissional" value="@Model.Selecao.IdProfissional" />
         @foreach (var idServico in Model.Selecao.IdServicosSelecionados)
         {
@@ -106,7 +106,7 @@
             }
         </section>
 
-        <footer>
+        <footer class="bmc-rodape">
             <nav class="bmc-acoes" aria-label="Navegação do agendamento">
                 <a href="@urlVoltar" class="btn btn-bmc-secundario px-4 py-2">Voltar</a>
                 <button type="submit" id="btn-continuar" class="btn btn-bmc-primario px-4 py-2" disabled>Continuar</button>

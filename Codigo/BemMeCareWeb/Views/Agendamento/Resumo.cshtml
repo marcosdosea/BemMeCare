@@ -34,7 +34,7 @@
         </aside>
     </article>
 
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" class="bmc-form-etapa">
         <input type="hidden" name="IdProfissional" value="@Model.Selecao.IdProfissional" />
         @foreach (var idServico in Model.Selecao.IdServicosSelecionados)
         {
@@ -43,7 +43,7 @@
         <input type="hidden" name="DataDoAgendamento" value="@dataFormatada" />
         <input type="hidden" name="HorarioAgendamento" value="@horarioFormatado" />
 
-        <footer>
+        <footer class="bmc-rodape">
             <nav class="bmc-acoes" aria-label="Navegação do agendamento">
                 <a href="@urlVoltar" class="btn btn-bmc-secundario px-4 py-2">Voltar</a>
                 <button type="submit" class="btn btn-bmc-primario px-4 py-2">Confirmar</button>

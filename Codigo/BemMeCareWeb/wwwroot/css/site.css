@@ -85,6 +85,20 @@ input[type="text"]:focus {
   background-color: #FFFFFF;
   padding: 1.5rem;
   border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 185px);
+}
+
+.bmc-form-etapa {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.bmc-rodape {
+  margin-top: auto;
+  padding-top: 1.5rem;
 }
 
 .bmc-campo {
@@ -140,6 +154,15 @@ input[type="text"]:focus {
   .bmc-tabela-card table td {
     padding: 0.65rem 0.45rem;
     font-size: 1rem;
+  }
+
+  .bmc-acoes {
+    width: 100%;
+  }
+
+  .bmc-acoes .btn {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 
@@ -197,6 +220,11 @@ input[type="text"]:focus {
   justify-content: flex-end;
   gap: 0.75rem;
   margin-left: auto;
+}
+
+.bmc-acoes .btn {
+  min-width: 140px;
+  text-align: center;
 }
 
 .bmc-opcao-horario {
