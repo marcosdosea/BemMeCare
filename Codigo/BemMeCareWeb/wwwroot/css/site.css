@@ -116,6 +116,12 @@ input[type="text"]:focus {
   box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
 }
 
+button.bmc-campo:hover:not(:disabled) {
+  background-color: #F5D7D1;
+  border-color: #A12A43;
+  color: #6B1025;
+}
+
 .bmc-destaque {
   background-color: #A12A43;
   color: #FFF7F0;
