@@ -1,0 +1,308 @@
+@using System.Globalization
+@using System.Text.Json
+@model BemMeCareWeb.Models.AgendamentoServicosViewModel
+
+@{
+    ViewData["Title"] = "Agendamento - Serviços";
+    var ptBr = CultureInfo.GetCultureInfo("pt-BR");
+    var servicosIniciaisJson = JsonSerializer.Serialize(Model.Selecao.IdServicosSelecionados);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/listagem.css" asp-append-version="true" />
+}
+
+<section class="bmc-painel" style="max-width: 760px; margin: 1.5rem auto;">
+    <header class="mb-4">
+        <h1 class="mb-3">Agendamento</h1>
+    </header>
+
+    @if (TempData["Erro"] is string erro)
+    {
+        <aside class="alert alert-danger" role="alert">
+            @erro
+        </aside>
+    }
+
+    <form asp-action="Horario" method="get" id="form-agendamento-servicos">
+        <input type="hidden"
+               name="IdProfissional"
+               id="input-id-profissional"
+               value="@(Model.Selecao.IdProfissional > 0 ? Model.Selecao.IdProfissional.ToString() : string.Empty)" />
+
+        <fieldset id="container-inputs-servicos" hidden></fieldset>
+
+        <fieldset class="mb-4">
+            <label for="select-servico" class="form-label">Serviço</label>
+            <p class="d-flex gap-2 mb-0">
+                <select id="select-servico" class="form-select bmc-campo">
+                    <option value="">Selecione um serviço...</option>
+                    @foreach (var profissional in Model.Profissionais)
+                    {
+                        <optgroup label="@profissional.Nome" data-profissional-id="@profissional.Id">
+                            @foreach (var servico in profissional.Servicos)
+                            {
+                                <option value="@servico.Id"
+                                        data-profissional-id="@profissional.Id"
+                                        data-profissional-nome="@profissional.Nome"
+                                        data-nome="@servico.Nome"
+                                        data-preco="@servico.Preco.ToString(CultureInfo.InvariantCulture)"
+                                        data-duracao="@servico.DuracaoEmMinutos">
+                                    @servico.Nome (@servico.Preco.ToString("C2", ptBr))
+                                </option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <button type="button"
+                        id="btn-adicionar-servico"
+                        class="btn btn-bmc-medio"
+                        style="border-radius: 0.5rem; min-width: 46px;"
+                        aria-label="Adicionar serviço">
+                    +
+                </button>
+            </p>
+            <p id="barra-profissional"
+               class="d-none justify-content-between align-items-center mt-2 mb-0"
+               style="color: #6B1025; font-size: 0.95rem;">
+                <span>Profissional: <strong id="nome-profissional"></strong></span>
+                <button type="button" id="btn-alterar-profissional" class="bmc-link">Alterar</button>
+            </p>
+        </fieldset>
+
+        <section aria-label="Serviços selecionados" class="bmc-tabela-card mb-4">
+            <table style="table-layout: fixed;">
+                <colgroup>
+                    <col />
+                    <col style="width: clamp(58px, 16vw, 90px);" />
+                    <col style="width: clamp(66px, 18vw, 100px);" />
+                    <col style="width: clamp(40px, 10vw, 54px);" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Serviço</th>
+                        <th style="white-space: nowrap;">Tempo</th>
+                        <th style="text-align: right; white-space: nowrap;">Preço</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-servicos-selecionados">
+                    <tr>
+                        <td colspan="4">Nenhum serviço selecionado.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <aside style="color: #6B1025;">
+                <p class="mb-1" style="font-size: 1.05rem;">
+                    Duração: <strong id="total-duracao">0min</strong>
+                </p>
+                <p class="mb-0" style="font-size: 1.15rem;">
+                    <strong>Total: <output id="total-preco">R$ 0,00</output></strong>
+                </p>
+            </aside>
+
+            <nav class="bmc-acoes" aria-label="Navegação do agendamento">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-bmc-secundario px-4 py-2">Voltar</a>
+                <button type="submit" id="btn-continuar" class="btn btn-bmc-primario px-4 py-2" disabled>Continuar</button>
+            </nav>
+        </footer>
+    </form>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const selectServico = document.getElementById("select-servico");
+            const btnAdicionar = document.getElementById("btn-adicionar-servico");
+            const barraProfissional = document.getElementById("barra-profissional");
+            const nomeProfissionalEl = document.getElementById("nome-profissional");
+            const btnAlterarProfissional = document.getElementById("btn-alterar-profissional");
+            const tbody = document.getElementById("tbody-servicos-selecionados");
+            const containerInputs = document.getElementById("container-inputs-servicos");
+            const inputProfissional = document.getElementById("input-id-profissional");
+            const totalDuracaoEl = document.getElementById("total-duracao");
+            const totalPrecoEl = document.getElementById("total-preco");
+            const btnContinuar = document.getElementById("btn-continuar");
+
+            const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
+                style: "currency",
+                currency: "BRL"
+            });
+
+            const formatadorNumero = new Intl.NumberFormat("pt-BR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            let profissionalSelecionadoId = null;
+            let selecionados = [];
+
+            function formatarTempoTabela(minutos) {
+                const h = Math.floor(minutos / 60).toString().padStart(2, "0");
+                const m = (minutos % 60).toString().padStart(2, "0");
+                return `${h}:${m}`;
+            }
+
+            function formatarDuracaoTotal(minutos) {
+                if (minutos <= 0) return "0min";
+                const h = Math.floor(minutos / 60);
+                const m = minutos % 60;
+                if (h > 0 && m > 0) return `${h}h ${m}min`;
+                if (h > 0) return `${h}h`;
+                return `${m}min`;
+            }
+
+            function adicionarServicoPorOption(option) {
+                if (!option || !option.value) return;
+
+                const id = option.value;
+                if (selecionados.some(s => s.id === id)) return;
+
+                const profissionalId = option.dataset.profissionalId;
+                if (profissionalSelecionadoId !== null && profissionalSelecionadoId !== profissionalId) return;
+
+                profissionalSelecionadoId = profissionalId;
+                selecionados.push({
+                    id,
+                    profissionalId,
+                    profissionalNome: option.dataset.profissionalNome,
+                    nome: option.dataset.nome,
+                    preco: parseFloat(option.dataset.preco),
+                    duracao: parseInt(option.dataset.duracao, 10)
+                });
+            }
+
+            function removerServico(id) {
+                selecionados = selecionados.filter(s => s.id !== id);
+                if (selecionados.length === 0) {
+                    profissionalSelecionadoId = null;
+                }
+                atualizarInterface();
+            }
+
+            function limparSelecao() {
+                selecionados = [];
+                profissionalSelecionadoId = null;
+                atualizarInterface();
+            }
+
+            function atualizarSelect() {
+                const grupos = selectServico.querySelectorAll("optgroup");
+                grupos.forEach(grupo => {
+                    const pertence = profissionalSelecionadoId === null
+                        || grupo.dataset.profissionalId === profissionalSelecionadoId;
+                    grupo.hidden = !pertence;
+                    grupo.disabled = !pertence;
+
+                    grupo.querySelectorAll("option").forEach(opt => {
+                        opt.disabled = !pertence || selecionados.some(s => s.id === opt.value);
+                    });
+                });
+
+                selectServico.value = "";
+
+                if (profissionalSelecionadoId !== null && selecionados.length > 0) {
+                    nomeProfissionalEl.textContent = selecionados[0].profissionalNome;
+                    barraProfissional.classList.remove("d-none");
+                    barraProfissional.classList.add("d-flex");
+                } else {
+                    nomeProfissionalEl.textContent = "";
+                    barraProfissional.classList.remove("d-flex");
+                    barraProfissional.classList.add("d-none");
+                }
+            }
+
+            function atualizarTabelaEInputs() {
+                tbody.innerHTML = "";
+                containerInputs.innerHTML = "";
+                inputProfissional.value = profissionalSelecionadoId ?? "";
+
+                if (selecionados.length === 0) {
+                    const tr = document.createElement("tr");
+                    const td = document.createElement("td");
+                    td.colSpan = 4;
+                    td.textContent = "Nenhum serviço selecionado.";
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+
+                    totalDuracaoEl.textContent = "0min";
+                    totalPrecoEl.textContent = formatadorMoeda.format(0);
+                    btnContinuar.disabled = true;
+                    return;
+                }
+
+                let duracaoTotal = 0;
+                let precoTotal = 0;
+
+                selecionados.forEach(servico => {
+                    duracaoTotal += servico.duracao;
+                    precoTotal += servico.preco;
+
+                    const tr = document.createElement("tr");
+
+                    const tdNome = document.createElement("td");
+                    tdNome.style.textAlign = "left";
+                    tdNome.textContent = servico.nome;
+
+                    const tdTempo = document.createElement("td");
+                    tdTempo.textContent = formatarTempoTabela(servico.duracao);
+
+                    const tdPreco = document.createElement("td");
+                    tdPreco.style.textAlign = "right";
+                    tdPreco.textContent = formatadorNumero.format(servico.preco);
+
+                    const tdAcao = document.createElement("td");
+                    const btnRemover = document.createElement("button");
+                    btnRemover.type = "button";
+                    btnRemover.className = "btn btn-sm";
+                    btnRemover.style.cssText = "background-color: #FFFFFF; color: #6B1025; border: 1px solid #E2C2BA; border-radius: 0.35rem; line-height: 1; padding: 0.3rem 0.5rem;";
+                    btnRemover.textContent = "×";
+                    btnRemover.setAttribute("aria-label", `Remover ${servico.nome}`);
+                    btnRemover.addEventListener("click", () => removerServico(servico.id));
+                    tdAcao.appendChild(btnRemover);
+
+                    tr.append(tdNome, tdTempo, tdPreco, tdAcao);
+                    tbody.appendChild(tr);
+
+                    const hiddenInput = document.createElement("input");
+                    hiddenInput.type = "hidden";
+                    hiddenInput.name = "IdServicosSelecionados";
+                    hiddenInput.value = servico.id;
+                    containerInputs.appendChild(hiddenInput);
+                });
+
+                totalDuracaoEl.textContent = formatarDuracaoTotal(duracaoTotal);
+                totalPrecoEl.textContent = formatadorMoeda.format(precoTotal);
+                btnContinuar.disabled = false;
+            }
+
+            function atualizarInterface() {
+                atualizarSelect();
+                atualizarTabelaEInputs();
+            }
+
+            btnAdicionar.addEventListener("click", () => {
+                const option = selectServico.options[selectServico.selectedIndex];
+                adicionarServicoPorOption(option);
+                atualizarInterface();
+            });
+
+            btnAlterarProfissional.addEventListener("click", limparSelecao);
+
+            // Restaura seleção prévia caso o usuário retorne de outra etapa
+            const iniciais = @Html.Raw(servicosIniciaisJson);
+            const profInicial = "@(Model.Selecao.IdProfissional > 0 ? Model.Selecao.IdProfissional.ToString() : string.Empty)";
+            if (Array.isArray(iniciais) && iniciais.length > 0 && profInicial) {
+                iniciais.forEach(id => {
+                    const opt = selectServico.querySelector(`option[value="${id}"][data-profissional-id="${profInicial}"]`);
+                    adicionarServicoPorOption(opt);
+                });
+            }
+
+            atualizarInterface();
+        })();
+    </script>
+}

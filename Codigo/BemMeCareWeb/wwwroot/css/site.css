@@ -8,7 +8,11 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
@@ -22,55 +26,175 @@ body {
 }
 
 h1 {
-    color: #6B1025;
-    font: 600 24px "Roboto", sans-serif;
+  color: #6B1025;
+  font: 600 24px "Roboto", sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+.form-floating>.form-control-plaintext::placeholder,
+.form-floating>.form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+.form-floating>.form-control-plaintext:focus::placeholder,
+.form-floating>.form-control:focus::placeholder {
   text-align: start;
 }
 
 .btn-bmc-grande {
-    background-color: #F5D7D1;
-    color: #6B1025;
-    border: none;
-    text-decoration: none;
-    font: 600 24px "Roboto", sans-serif;
+  background-color: #F5D7D1;
+  color: #6B1025;
+  border: none;
+  text-decoration: none;
+  font: 600 24px "Roboto", sans-serif;
 }
 
 .btn-bmc-grande:hover {
-    background-color: #6B1025;
-    color: #F5D7D1;
+  background-color: #6B1025;
+  color: #F5D7D1;
 }
 
 .btn-bmc-medio {
-    background-color: #F5D7D1;
-    color: #6B1025;
-    border: none;
-    text-decoration: none;
-    font: 600 20px "Roboto", sans-serif;
+  background-color: #F5D7D1;
+  color: #6B1025;
+  border: none;
+  text-decoration: none;
+  font: 600 20px "Roboto", sans-serif;
 }
 
 .btn-bmc-medio:hover {
-    background-color: #6B1025;
-    color: #F5D7D1;
+  background-color: #6B1025;
+  color: #F5D7D1;
 }
 
 label {
-    color: #6B1025;
-    font: 600 18px "Roboto", sans-serif;
+  color: #6B1025;
+  font: 600 18px "Roboto", sans-serif;
 }
 
 input[type="text"] {
-    background-color: #FFF7F0;
-    font: 500 18px "Roboto", sans-serif;
+  background-color: #FFF7F0;
+  font: 500 18px "Roboto", sans-serif;
 }
 
 input[type="text"]:focus {
-    background-color: #FFF7F0;
+  background-color: #FFF7F0;
+}
+
+.bmc-painel {
+  background-color: #FFFFFF;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.bmc-campo {
+  background-color: #FFF7F0;
+  color: #6B1025;
+  border: 1px solid #E2C2BA;
+  border-radius: 0.5rem;
+  font: 500 17px "Roboto", sans-serif;
+}
+
+.bmc-campo:focus {
+  background-color: #FFF7F0;
+  color: #6B1025;
+  border-color: #A12A43;
+  box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
+}
+
+.bmc-destaque {
+  background-color: #A12A43;
+  color: #FFF7F0;
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+}
+
+.bmc-tabela-card {
+  background-color: #FFF7F0;
+  border: 1px solid #E8CBC5;
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+
+.bmc-tabela-card table th,
+.bmc-tabela-card table td {
+  border-bottom: 1px solid #F0DCD6;
+  padding: 0.85rem 1rem;
+  overflow-wrap: break-word;
+}
+
+.bmc-tabela-card table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (max-width: 576px) {
+  .bmc-painel {
+    padding: 1rem 0.75rem;
+  }
+
+  .bmc-campo {
+    font: 500 16px "Roboto", sans-serif;
+  }
+
+  .bmc-tabela-card table th,
+  .bmc-tabela-card table td {
+    padding: 0.65rem 0.45rem;
+    font-size: 1rem;
+  }
+}
+
+.btn-bmc-primario {
+  background-color: #A12A43;
+  color: #FFFFFF;
+  border: 1px solid #A12A43;
+  border-radius: 0.5rem;
+  font: 600 17px "Roboto", sans-serif;
+}
+
+.btn-bmc-primario:hover:not(:disabled) {
+  background-color: #6B1025;
+  border-color: #6B1025;
+  color: #FFFFFF;
+}
+
+.btn-bmc-primario:disabled {
+  background-color: #A12A43;
+  border-color: #A12A43;
+  color: #FFFFFF;
+  opacity: 0.5;
+}
+
+.btn-bmc-secundario {
+  background-color: #FFF7F0;
+  color: #6B1025;
+  border: 1px solid #6B1025;
+  border-radius: 0.5rem;
+  font: 600 17px "Roboto", sans-serif;
+}
+
+.btn-bmc-secundario:hover {
+  background-color: #F5D7D1;
+  color: #6B1025;
+  border: 1px solid #6B1025;
+}
+
+.bmc-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #6B1025;
+  text-decoration: underline;
+  font: 500 15px "Roboto", sans-serif;
+  cursor: pointer;
+}
+
+.bmc-link:hover {
+  color: #A12A43;
+}
+
+.bmc-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-left: auto;
 }
