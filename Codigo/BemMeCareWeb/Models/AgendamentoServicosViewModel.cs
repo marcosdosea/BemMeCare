@@ -1,4 +1,6 @@
-﻿namespace BemMeCareWeb.Models;
+using System.ComponentModel.DataAnnotations;
+
+namespace BemMeCareWeb.Models;
 
 public class AgendamentoServicosViewModel
 {
@@ -17,8 +19,14 @@ public class ProfissionalItemViewModel
 public class ServicoProfissionalItemViewModel
 {
     public uint Id { get; set; }
+
+    [Display(Name = "Serviço")]
     public string Nome { get; set; } = string.Empty;
 
+    [Display(Name = "Preço")]
+    [DataType(DataType.Currency)]
     public decimal Preco { get; set; }
+
+    [Display(Name = "Duração (min)")]
     public uint DuracaoEmMinutos { get; set; }
 }
