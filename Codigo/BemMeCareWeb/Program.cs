@@ -1,7 +1,9 @@
-using Core;
+﻿using Core;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
 using Service;
+using Core.Identity.Data;
+using Microsoft.AspNetCore.Identity;
 
 namespace BemMeCareWeb
 {
@@ -15,7 +17,9 @@ namespace BemMeCareWeb
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddDbContext<BemMeCareContext>(
-                options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("Conexão com o banco de dados não foi possível. Favor entrar em contato com o Administrador.")));
+                options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("ConexÃ£o com o banco de dados nÃ£o foi possÃ­vel. Favor entrar em contato com o Administrador.")));
+
+            builder.Services.AddDefaultIdentity<UsuarioIdentity>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<IdentityContext>();
 
             builder.Services.AddTransient<ICategoriaService, CategoriaService>();
             builder.Services.AddTransient<IEstabelecimentoService, EstabelecimentoService>();
