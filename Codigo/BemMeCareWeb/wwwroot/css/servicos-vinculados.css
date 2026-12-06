@@ -1,0 +1,19 @@
+﻿.sv-select-servico {
+    max-width: 450px;
+}
+
+.sv-grupo-preco {
+    width: 145px;
+}
+
+.sv-grupo-duracao {
+    width: 130px;
+}
+
+.sv-campo-percentual {
+    max-width: 110px;
+}
+
+.sv-barra-voltar {
+    bottom: 60px;
+}
