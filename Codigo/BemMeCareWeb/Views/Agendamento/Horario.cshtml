@@ -1,0 +1,159 @@
+@using System.Globalization
+@model BemMeCareWeb.Models.AgendamentoHorarioViewModel
+
+@{
+    ViewData["Title"] = "Agendamento - Horário";
+    var ptBr = CultureInfo.GetCultureInfo("pt-BR");
+    var dataSelecionada = Model.Selecao.DataDoAgendamento ?? Model.DataLimiteInferior;
+    var dataAtual = dataSelecionada.ToString("yyyy-MM-dd");
+    var dataMinima = Model.DataLimiteInferior.ToString("yyyy-MM-dd");
+    var diaSemanaRaw = ptBr.DateTimeFormat.GetDayName(dataSelecionada.DayOfWeek);
+    var diaSemana = string.IsNullOrEmpty(diaSemanaRaw)
+        ? string.Empty
+        : char.ToUpper(diaSemanaRaw[0], ptBr) + diaSemanaRaw[1..];
+    var podeVoltarDia = dataSelecionada > Model.DataLimiteInferior;
+
+    var queryServicos = string.Join("&", Model.Selecao.IdServicosSelecionados.Select(id => $"IdServicosSelecionados={id}"));
+    var urlVoltar = $"{Url.Action("Servico")}?IdProfissional={Model.Selecao.IdProfissional}&{queryServicos}";
+}
+
+<section class="bmc-painel" style="max-width: 760px; margin: 1.5rem auto;">
+    <header class="mb-4">
+        <h1 class="mb-2">Agendamento</h1>
+        <p class="mb-0" style="color: #6B1025; font-size: 0.98rem;">
+            Profissional: <strong>@Model.NomeProfissional</strong>
+        </p>
+    </header>
+
+    @if (TempData["Erro"] is string erro)
+    {
+        <aside class="alert alert-danger" role="alert">
+            @erro
+        </aside>
+    }
+
+    <form asp-action="Horario" method="get" id="form-data-agendamento" class="mb-4 text-center">
+        <input type="hidden" name="IdProfissional" value="@Model.Selecao.IdProfissional" />
+        @foreach (var idServico in Model.Selecao.IdServicosSelecionados)
+        {
+            <input type="hidden" name="IdServicosSelecionados" value="@idServico" />
+        }
+
+        <fieldset class="d-inline-block">
+            <label for="input-data-agendamento" class="form-label d-block text-center">Data</label>
+            <p class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <button type="button"
+                        id="btn-dia-anterior"
+                        class="btn bmc-campo px-3"
+                        aria-label="Dia anterior"
+                        disabled="@(!podeVoltarDia)">
+                    &lt;
+                </button>
+                <input type="date"
+                       id="input-data-agendamento"
+                       name="DataDoAgendamento"
+                       class="form-control bmc-campo text-center"
+                       style="width: auto;"
+                       min="@dataMinima"
+                       value="@dataAtual"
+                       required />
+                <button type="button"
+                        id="btn-proximo-dia"
+                        class="btn bmc-campo px-3"
+                        aria-label="Próximo dia">
+                    &gt;
+                </button>
+            </p>
+            <small class="d-block" style="color: #6B1025; font-size: 0.95rem;">@diaSemana</small>
+        </fieldset>
+    </form>
+
+    <form asp-action="Resumo" method="get" id="form-agendamento-horario" class="bmc-form-etapa">
+        <input type="hidden" name="IdProfissional" value="@Model.Selecao.IdProfissional" />
+        @foreach (var idServico in Model.Selecao.IdServicosSelecionados)
+        {
+            <input type="hidden" name="IdServicosSelecionados" value="@idServico" />
+        }
+        <input type="hidden" name="DataDoAgendamento" value="@dataAtual" />
+
+        <section class="mb-4" aria-label="Horários disponíveis">
+            <h2 class="h5 text-center mb-3" style="color: #6B1025; font-weight: 600;">
+                Horários disponíveis
+            </h2>
+
+            @if (Model.Horarios.Any())
+            {
+                <fieldset style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem; max-width: 560px; margin: 0 auto;">
+                    @foreach (var horario in Model.Horarios)
+                    {
+                        var valor = horario.ToString("HH:mm");
+                        var idInput = $"horario-{horario:HHmm}";
+                        <input type="radio"
+                               class="btn-check"
+                               name="HorarioAgendamento"
+                               id="@idInput"
+                               value="@valor"
+                               autocomplete="off" />
+                        <label class="bmc-opcao-horario" for="@idInput">@valor</label>
+                    }
+                </fieldset>
+            }
+            else
+            {
+                <p class="text-center mb-0 py-3 px-3 bmc-tabela-card" style="color: #6B1025; max-width: 560px; margin: 0 auto;">
+                    @(string.IsNullOrWhiteSpace(Model.Mensagem) ? "Não há horários disponíveis nesta data." : Model.Mensagem)
+                </p>
+            }
+        </section>
+
+        <footer class="bmc-rodape">
+            <nav class="bmc-acoes" aria-label="Navegação do agendamento">
+                <a href="@urlVoltar" class="btn btn-bmc-secundario px-4 py-2">Voltar</a>
+                <button type="submit" id="btn-continuar" class="btn btn-bmc-primario px-4 py-2" disabled>Continuar</button>
+            </nav>
+        </footer>
+    </form>
+</section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const formData = document.getElementById("form-data-agendamento");
+            const inputData = document.getElementById("input-data-agendamento");
+            const btnDiaAnterior = document.getElementById("btn-dia-anterior");
+            const btnProximoDia = document.getElementById("btn-proximo-dia");
+            const btnContinuar = document.getElementById("btn-continuar");
+            const radiosHorario = document.querySelectorAll('input[name="HorarioAgendamento"]');
+
+            function alterarDia(delta) {
+                if (!inputData.value) return;
+                const [ano, mes, dia] = inputData.value.split("-").map(Number);
+                const data = new Date(ano, mes - 1, dia + delta);
+                const novaData = [
+                    data.getFullYear(),
+                    String(data.getMonth() + 1).padStart(2, "0"),
+                    String(data.getDate()).padStart(2, "0")
+                ].join("-");
+
+                if (inputData.min && novaData < inputData.min) return;
+                inputData.value = novaData;
+                formData.submit();
+            }
+
+            btnDiaAnterior.addEventListener("click", () => alterarDia(-1));
+            btnProximoDia.addEventListener("click", () => alterarDia(1));
+
+            inputData.addEventListener("change", () => {
+                if (inputData.value && (!inputData.min || inputData.value >= inputData.min)) {
+                    formData.submit();
+                }
+            });
+
+            radiosHorario.forEach(radio => {
+                radio.addEventListener("change", () => {
+                    btnContinuar.disabled = false;
+                });
+            });
+        })();
+    </script>
+}
