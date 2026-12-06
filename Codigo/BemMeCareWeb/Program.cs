@@ -19,6 +19,9 @@ namespace BemMeCareWeb
             builder.Services.AddDbContext<BemMeCareContext>(
                 options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("ConexÃ£o com o banco de dados nÃ£o foi possÃ­vel. Favor entrar em contato com o Administrador.")));
 
+            builder.Services.AddDbContext<IdentityContext>(
+                options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("ConexÃ£o com o banco de dados nÃ£o foi possÃ­vel. Favor entrar em contato com o Administrador.")));
+
             builder.Services.AddDefaultIdentity<UsuarioIdentity>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<IdentityContext>();
 
             builder.Services.AddTransient<ICategoriaService, CategoriaService>();
@@ -46,6 +49,7 @@ namespace BemMeCareWeb
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
