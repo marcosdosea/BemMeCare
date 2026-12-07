@@ -377,6 +377,15 @@ public class AgendamentoDeClientesService : IAgendamentoDeClientesService
         context.SaveChanges();
     }
 
+    public IEnumerable<Agendamento> GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento)
+        => throw new NotImplementedException();
+
+    public bool InserirObservacao(uint id, uint idEstabelecimento, string observacoes)
+        => throw new NotImplementedException();
+
+    public bool ConcluirAgendamento(uint id, uint idEstabelecimento)
+        => throw new NotImplementedException();
+
     private static IQueryable<Agendamento> IncluirDadosRelacionados(
         IQueryable<Agendamento> consulta)
     {
