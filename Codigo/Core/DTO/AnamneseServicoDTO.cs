@@ -6,5 +6,7 @@ public class AnamneseServicoDTO
 
     public string NomeServico { get; set; } = string.Empty;
 
+    public string NomeProfissional { get; set; } = string.Empty;
+
     public string UrlFormulario { get; set; } = string.Empty;
 }
