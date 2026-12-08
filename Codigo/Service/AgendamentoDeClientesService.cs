@@ -16,6 +16,7 @@ public class AgendamentoDeClientesService : IAgendamentoDeClientesService
     private const string StatusPagamentoFinalizado = "FI";
     private const string QuandoPagarPrimeiroAgendamento = "PRIMEIRO_AGENDAMENTO";
     private const string QuandoPagarTodoAgendamento = "TODO_AGENDAMENTO";
+    private const int TamanhoMaximoObservacoes = 100;
 
     private readonly BemMeCareContext context;
 
@@ -378,13 +379,80 @@ public class AgendamentoDeClientesService : IAgendamentoDeClientesService
     }
 
     public IEnumerable<Agendamento> GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento)
-        => throw new NotImplementedException();
+    {
+        var agendamentoAtual = context.Agendamentos
+            .AsNoTracking()
+            .FirstOrDefault(agendamento =>
+                agendamento.Id == idAgendamento &&
+                agendamento.IdEstabelecimento == idEstabelecimento);
+
+        if (agendamentoAtual == null)
+        {
+            return [];
+        }
+
+        var idPessoaCliente = agendamentoAtual.IdPessoaCliente;
+        var idProfissional = agendamentoAtual.IdProfissional;
+        var consulta = context.Agendamentos
+            .AsNoTracking()
+            .Where(agendamento =>
+                agendamento.IdEstabelecimento == idEstabelecimento &&
+                agendamento.IdPessoaCliente == idPessoaCliente &&
+                agendamento.IdProfissional == idProfissional &&
+                agendamento.Id != idAgendamento &&
+                agendamento.StatusAgendamento == StatusAgendamentoConcluido);
+
+        return IncluirDadosRelacionados(consulta)
+            .OrderByDescending(agendamento => agendamento.DataHoraAtendimento)
+            .ToList();
+    }
 
     public bool InserirObservacao(uint id, uint idEstabelecimento, string observacoes)
-        => throw new NotImplementedException();
+    {
+        if (string.IsNullOrWhiteSpace(observacoes))
+        {
+            return false;
+        }
+
+        var texto = observacoes.Trim();
+        if (texto.Length > TamanhoMaximoObservacoes)
+        {
+            return false;
+        }
+
+        var agendamento = context.Agendamentos.FirstOrDefault(item =>
+            item.Id == id && item.IdEstabelecimento == idEstabelecimento);
+
+        if (agendamento == null ||
+            (agendamento.StatusAgendamento != StatusAgendamentoPendente &&
+             agendamento.StatusAgendamento != StatusAgendamentoSinalPago))
+        {
+            return false;
+        }
+
+        agendamento.Observacoes = texto;
+        context.Agendamentos.Update(agendamento);
+        context.SaveChanges();
+        return true;
+    }
 
     public bool ConcluirAgendamento(uint id, uint idEstabelecimento)
-        => throw new NotImplementedException();
+    {
+        var agendamento = context.Agendamentos.FirstOrDefault(item =>
+            item.Id == id && item.IdEstabelecimento == idEstabelecimento);
+
+        if (agendamento == null ||
+            (agendamento.StatusAgendamento != StatusAgendamentoPendente &&
+             agendamento.StatusAgendamento != StatusAgendamentoSinalPago))
+        {
+            return false;
+        }
+
+        agendamento.StatusAgendamento = StatusAgendamentoConcluido;
+        context.Agendamentos.Update(agendamento);
+        context.SaveChanges();
+        return true;
+    }
 
     private static IQueryable<Agendamento> IncluirDadosRelacionados(
         IQueryable<Agendamento> consulta)

@@ -456,6 +456,230 @@ public class AgendamentoDeClientesServiceTests
             StatusPagamento = "MA"
         };
     }
+    [TestMethod]
+    public void GetHistoricoCliente_QuandoExistemAtendimentosConcluidos_DeveRetornarDoMaisRecenteParaOMaisAntigo()
+    {
+        var atual = AdicionarAgendamento(new DateTime(2026, 12, 10, 9, 0, 0), "SP");
+        var antigo = AdicionarAgendamento(new DateTime(2026, 10, 8, 14, 0, 0), "CO");
+        var recente = AdicionarAgendamento(new DateTime(2026, 11, 5, 10, 0, 0), "CO");
+
+        var historico = agendamentoService.GetHistoricoCliente(atual.Id, 1).ToList();
+
+        CollectionAssert.AreEqual(
+            new[] { recente.Id, antigo.Id },
+            historico.Select(item => item.Id).ToArray());
+    }
+
+    [TestMethod]
+    public void GetHistoricoCliente_DeveIgnorarAtendimentoAtualEAtendimentosNaoConcluidos()
+    {
+        var atual = AdicionarAgendamento(new DateTime(2026, 12, 10, 9, 0, 0), "PE");
+        AdicionarAgendamento(new DateTime(2026, 12, 11, 9, 0, 0), "PE");
+        AdicionarAgendamento(new DateTime(2026, 11, 20, 9, 0, 0), "CA");
+        AdicionarAgendamento(new DateTime(2026, 11, 25, 9, 0, 0), "SP");
+        var concluido = AdicionarAgendamento(new DateTime(2026, 11, 5, 10, 0, 0), "CO");
+
+        var historico = agendamentoService.GetHistoricoCliente(atual.Id, 1).ToList();
+
+        Assert.AreEqual(concluido.Id, historico.Single().Id);
+    }
+
+    [TestMethod]
+    public void GetHistoricoCliente_DeveIgnorarAtendimentosDeOutroClienteOuDeOutroProfissional()
+    {
+        var atual = AdicionarAgendamento(new DateTime(2026, 12, 10, 9, 0, 0), "SP");
+        AdicionarAgendamento(new DateTime(2026, 11, 1, 9, 0, 0), "CO", idPessoaCliente: 20);
+        AdicionarAgendamento(new DateTime(2026, 11, 2, 9, 0, 0), "CO", idProfissional: 21);
+        var doMesmoClienteEProfissional = AdicionarAgendamento(new DateTime(2026, 11, 3, 9, 0, 0), "CO");
+
+        var historico = agendamentoService.GetHistoricoCliente(atual.Id, 1).ToList();
+
+        Assert.AreEqual(doMesmoClienteEProfissional.Id, historico.Single().Id);
+    }
+
+    [TestMethod]
+    public void GetHistoricoCliente_QuandoAgendamentoPertenceAOutroEstabelecimento_DeveRetornarVazio()
+    {
+        var atual = AdicionarAgendamento(new DateTime(2026, 12, 10, 9, 0, 0), "SP");
+        AdicionarAgendamento(new DateTime(2026, 11, 5, 10, 0, 0), "CO");
+
+        var historico = agendamentoService.GetHistoricoCliente(atual.Id, 2);
+
+        Assert.IsFalse(historico.Any());
+    }
+
+    [TestMethod]
+    public void GetHistoricoCliente_QuandoAgendamentoNaoExiste_DeveRetornarVazio()
+    {
+        AdicionarAgendamento(new DateTime(2026, 11, 5, 10, 0, 0), "CO");
+
+        var historico = agendamentoService.GetHistoricoCliente(999, 1);
+
+        Assert.IsFalse(historico.Any());
+    }
+
+    [TestMethod]
+    [DataRow("PE")]
+    [DataRow("SP")]
+    public void InserirObservacao_QuandoAtendimentoEmAndamento_DeveGravarObservacaoSemEspacosNasPontas(string status)
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), status);
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, "  Cliente prefere máquina 2.  ");
+
+        Assert.IsTrue(resultado);
+        Assert.AreEqual("Cliente prefere máquina 2.", ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    public void InserirObservacao_QuandoJaExisteObservacao_DeveSubstituirTexto()
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE", "Anotação anterior");
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, "Anotação corrigida");
+
+        Assert.IsTrue(resultado);
+        Assert.AreEqual("Anotação corrigida", ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    [DataRow("")]
+    [DataRow("   ")]
+    public void InserirObservacao_QuandoTextoEmBranco_DeveRetornarFalseSemAlterar(string texto)
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE", "Anotação anterior");
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, texto);
+
+        Assert.IsFalse(resultado);
+        Assert.AreEqual("Anotação anterior", ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    public void InserirObservacao_QuandoTextoTemMaisDe100Caracteres_DeveRetornarFalseSemAlterar()
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE");
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, new string('a', 101));
+
+        Assert.IsFalse(resultado);
+        Assert.IsNull(ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    public void InserirObservacao_QuandoTextoTemExatamente100Caracteres_DeveGravar()
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE");
+        var texto = new string('a', 100);
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, texto);
+
+        Assert.IsTrue(resultado);
+        Assert.AreEqual(texto, ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    [DataRow("CA")]
+    [DataRow("CO")]
+    public void InserirObservacao_QuandoAtendimentoCanceladoOuConcluido_DeveRetornarFalseSemAlterar(string status)
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), status, "Anotação anterior");
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 1, "Texto novo");
+
+        Assert.IsFalse(resultado);
+        Assert.AreEqual("Anotação anterior", ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    public void InserirObservacao_QuandoAgendamentoPertenceAOutroEstabelecimento_DeveRetornarFalseSemAlterar()
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE");
+
+        var resultado = agendamentoService.InserirObservacao(agendamento.Id, 2, "Texto novo");
+
+        Assert.IsFalse(resultado);
+        Assert.IsNull(ObterAgendamentoSalvo(agendamento.Id).Observacoes);
+    }
+
+    [TestMethod]
+    [DataRow("PE")]
+    [DataRow("SP")]
+    public void ConcluirAgendamento_QuandoAtendimentoEmAndamento_DeveMarcarComoConcluidoSemAlterarFimEPagamento(string status)
+    {
+        var dataHora = DateTime.Today.AddHours(9);
+        var agendamento = AdicionarAgendamento(dataHora, status);
+        agendamento.DataHoraFimAtendimento = dataHora.AddMinutes(30);
+        contexto.SaveChanges();
+
+        var resultado = agendamentoService.ConcluirAgendamento(agendamento.Id, 1);
+
+        var agendamentoSalvo = ObterAgendamentoSalvo(agendamento.Id);
+        Assert.IsTrue(resultado);
+        Assert.AreEqual(
+            ("CO", "MA", dataHora.AddMinutes(30)),
+            (
+                agendamentoSalvo.StatusAgendamento,
+                agendamentoSalvo.StatusPagamento,
+                agendamentoSalvo.DataHoraFimAtendimento));
+    }
+
+    [TestMethod]
+    [DataRow("CA")]
+    [DataRow("CO")]
+    public void ConcluirAgendamento_QuandoAtendimentoCanceladoOuConcluido_DeveRetornarFalseSemAlterar(string status)
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), status);
+
+        var resultado = agendamentoService.ConcluirAgendamento(agendamento.Id, 1);
+
+        Assert.IsFalse(resultado);
+        Assert.AreEqual(status, ObterAgendamentoSalvo(agendamento.Id).StatusAgendamento);
+    }
+
+    [TestMethod]
+    public void ConcluirAgendamento_QuandoAgendamentoPertenceAOutroEstabelecimento_DeveRetornarFalseSemAlterar()
+    {
+        var agendamento = AdicionarAgendamento(DateTime.Today.AddHours(9), "PE");
+
+        var resultado = agendamentoService.ConcluirAgendamento(agendamento.Id, 2);
+
+        Assert.IsFalse(resultado);
+        Assert.AreEqual("PE", ObterAgendamentoSalvo(agendamento.Id).StatusAgendamento);
+    }
+
+    [TestMethod]
+    public void ConcluirAgendamento_QuandoAgendamentoNaoExiste_DeveRetornarFalse()
+    {
+        var resultado = agendamentoService.ConcluirAgendamento(999, 1);
+
+        Assert.IsFalse(resultado);
+    }
+
+    private Agendamento AdicionarAgendamento(
+        DateTime dataHora,
+        string statusAgendamento,
+        string? observacoes = null,
+        uint idPessoaCliente = 5,
+        uint idProfissional = 1)
+    {
+        var agendamento = CriarAgendamento(dataHora);
+        agendamento.StatusAgendamento = statusAgendamento;
+        agendamento.Observacoes = observacoes;
+        agendamento.IdPessoaCliente = idPessoaCliente;
+        agendamento.IdProfissional = idProfissional;
+        contexto.Agendamentos.Add(agendamento);
+        contexto.SaveChanges();
+        return agendamento;
+    }
+
+    private Agendamento ObterAgendamentoSalvo(uint id)
+    {
+        return contexto.Agendamentos
+            .AsNoTracking()
+            .Single(item => item.Id == id);
+    }
+
 
     private static Pessoa CriarPessoa(uint id)
     {
