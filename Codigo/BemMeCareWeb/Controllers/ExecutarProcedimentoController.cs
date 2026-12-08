@@ -3,6 +3,7 @@ using BemMeCareWeb.Models;
 using Core;
 using Core.Service;
 using Microsoft.AspNetCore.Mvc;
+using Core.DTO;
 
 namespace BemMeCareWeb.Controllers
 {
@@ -24,13 +25,13 @@ namespace BemMeCareWeb.Controllers
         // GET: ExecutarProcedimentoController/Atender/5
         public ActionResult Atender(uint id)
         {
-            var agendamento = agendamentoService.Get(id, idEstabelecimentoProvisorio);
-            if (agendamento == null)
+            var executarProcedimento = agendamentoService.GetHistoricoCliente(id, idEstabelecimentoProvisorio);
+            if (executarProcedimento == null)
             {
                 return NotFound();
             }
 
-            return View(MontarViewModel(agendamento));
+            return View(MontarViewModel(executarProcedimento));
         }
 
         // POST: ExecutarProcedimentoController/Registrar
@@ -38,10 +39,10 @@ namespace BemMeCareWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Registrar(ExecutarProcedimentoViewModel executarProcedimentoViewModel)
         {
-            var agendamento = agendamentoService.Get(
+            var executarProcedimento = agendamentoService.GetHistoricoCliente(
                 executarProcedimentoViewModel.IdAgendamento,
                 idEstabelecimentoProvisorio);
-            if (agendamento == null)
+            if (executarProcedimento == null)
             {
                 return NotFound();
             }
@@ -62,7 +63,7 @@ namespace BemMeCareWeb.Controllers
                     "Não foi possível registrar a anotação. O atendimento pode estar cancelado ou já finalizado.");
             }
 
-            var viewModel = MontarViewModel(agendamento);
+            var viewModel = MontarViewModel(executarProcedimento);
             viewModel.Anotacao = executarProcedimentoViewModel.Anotacao;
             return View(nameof(Atender), viewModel);
         }
@@ -91,20 +92,13 @@ namespace BemMeCareWeb.Controllers
                 new { data = agendamento.DataHoraAtendimento.Date, visualizacao = "dia" });
         }
 
-        private ExecutarProcedimentoViewModel MontarViewModel(Agendamento agendamento)
+        private ExecutarProcedimentoViewModel MontarViewModel(ExecutarProcedimentoDTO executarProcedimento)
         {
-            var viewModel = agendamento.ToExecutarProcedimentoViewModel();
+            var viewModel = executarProcedimento.ToExecutarProcedimentoViewModel();
 
-            viewModel.Historico = agendamentoService
-                .GetHistoricoCliente(agendamento.Id, idEstabelecimentoProvisorio)
-                .ToHistoricoViewModel()
-                .ToList();
-
-            var idsServicosDoAgendamento = agendamento.Agendamentoservicos
-                .Select(agendamentoServico => agendamentoServico.IdServico)
-                .ToHashSet();
+            var idsServicosDoAgendamento = executarProcedimento.IdsServicos.ToHashSet();
             viewModel.Anamneses = profissionalService
-                .GetServicoProfissional(agendamento.IdProfissional, idEstabelecimentoProvisorio)
+                .GetServicoProfissional(executarProcedimento.IdProfissional, idEstabelecimentoProvisorio)
                 .Where(servicoProfissional =>
                     idsServicosDoAgendamento.Contains(servicoProfissional.IdServico) &&
                     servicoProfissional.ExigeAnamnese == 1 &&

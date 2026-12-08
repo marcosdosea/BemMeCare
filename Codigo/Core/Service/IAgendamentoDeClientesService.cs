@@ -37,7 +37,7 @@ public interface IAgendamentoDeClientesService
 
     void ConfirmarSinal(uint id, uint idEstabelecimento);
 
-    IEnumerable<Agendamento> GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento);
+    ExecutarProcedimentoDTO? GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento);
 
     bool InserirObservacao(uint id, uint idEstabelecimento, string observacoes);
 
