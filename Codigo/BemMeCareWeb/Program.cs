@@ -20,7 +20,7 @@ namespace BemMeCareWeb
                 options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("ConexÃ£o com o banco de dados nÃ£o foi possÃ­vel. Favor entrar em contato com o Administrador.")));
 
             builder.Services.AddDbContext<IdentityContext>(
-                options => options.UseMySQL(builder.Configuration.GetConnectionString("BemMeCareDatabase") ?? throw new InvalidOperationException("ConexÃ£o com o banco de dados nÃ£o foi possÃ­vel. Favor entrar em contato com o Administrador.")));
+                options => options.UseMySQL(builder.Configuration.GetConnectionString("IdentityDatabase") ?? throw new InvalidOperationException("Conexão com o banco de dados do Identity não foi possível. Favor entrar em contato com o Administrador.")));
 
             builder.Services.AddDefaultIdentity<UsuarioIdentity>(options => options.SignIn.RequireConfirmedAccount = true).AddEntityFrameworkStores<IdentityContext>();
 
