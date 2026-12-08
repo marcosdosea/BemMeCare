@@ -378,33 +378,47 @@ public class AgendamentoDeClientesService : IAgendamentoDeClientesService
         context.SaveChanges();
     }
 
-    public IEnumerable<Agendamento> GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento)
+    public ExecutarProcedimentoDTO? GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento)
     {
-        var agendamentoAtual = context.Agendamentos
-            .AsNoTracking()
-            .FirstOrDefault(agendamento =>
-                agendamento.Id == idAgendamento &&
-                agendamento.IdEstabelecimento == idEstabelecimento);
-
+        var agendamentoAtual = Get(idAgendamento, idEstabelecimento);
         if (agendamentoAtual == null)
         {
-            return [];
+            return null;
         }
 
-        var idPessoaCliente = agendamentoAtual.IdPessoaCliente;
-        var idProfissional = agendamentoAtual.IdProfissional;
-        var consulta = context.Agendamentos
+        var atendimentosAnteriores = context.Agendamentos
             .AsNoTracking()
+            .Include(agendamento => agendamento.Agendamentoservicos)
+                .ThenInclude(agendamentoServico => agendamentoServico.IdServicoNavigation)
             .Where(agendamento =>
                 agendamento.IdEstabelecimento == idEstabelecimento &&
-                agendamento.IdPessoaCliente == idPessoaCliente &&
-                agendamento.IdProfissional == idProfissional &&
+                agendamento.IdPessoaCliente == agendamentoAtual.IdPessoaCliente &&
+                agendamento.IdProfissional == agendamentoAtual.IdProfissional &&
                 agendamento.Id != idAgendamento &&
-                agendamento.StatusAgendamento == StatusAgendamentoConcluido);
-
-        return IncluirDadosRelacionados(consulta)
+                agendamento.StatusAgendamento == StatusAgendamentoConcluido)
             .OrderByDescending(agendamento => agendamento.DataHoraAtendimento)
             .ToList();
+
+        return new ExecutarProcedimentoDTO
+        {
+            IdAgendamento = agendamentoAtual.Id,
+            IdProfissional = agendamentoAtual.IdProfissional,
+            IdsServicos = agendamentoAtual.Agendamentoservicos
+                .Select(agendamentoServico => agendamentoServico.IdServico)
+                .ToList(),
+            NomeCliente = agendamentoAtual.IdPessoaClienteNavigation.Nome,
+            NomesServicos = ObterNomesServicos(agendamentoAtual),
+            DataHoraAtendimento = agendamentoAtual.DataHoraAtendimento,
+            Observacoes = agendamentoAtual.Observacoes,
+            Historico = atendimentosAnteriores
+                .Select(agendamento => new HistoricoAtendimentoDTO
+                {
+                    Data = agendamento.DataHoraAtendimento,
+                    Servicos = ObterNomesServicos(agendamento),
+                    Anotacao = agendamento.Observacoes
+                })
+                .ToList()
+        };
     }
 
     public bool InserirObservacao(uint id, uint idEstabelecimento, string observacoes)
@@ -463,6 +477,14 @@ public class AgendamentoDeClientesService : IAgendamentoDeClientesService
                 .ThenInclude(profissional => profissional.IdPessoaNavigation)
             .Include(agendamento => agendamento.Agendamentoservicos)
                 .ThenInclude(agendamentoServico => agendamentoServico.IdServicoNavigation);
+    }
+
+    private static string ObterNomesServicos(Agendamento agendamento)
+    {
+        return string.Join(
+            ", ",
+            agendamento.Agendamentoservicos.Select(agendamentoServico =>
+                agendamentoServico.IdServicoNavigation.Nome));
     }
 
     private static string ObterNomeDiaSemana(DayOfWeek diaSemana)
