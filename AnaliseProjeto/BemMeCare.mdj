@@ -125329,9 +125329,9 @@
 														"$ref": "AAAAAAGhaPo/4afCeMA="
 													},
 													"font": "Arial;13;0",
-													"left": 30.55908203125,
+													"left": 32.72998046875,
 													"top": 13,
-													"width": 194.4765625,
+													"width": 217.77880859375,
 													"height": 13,
 													"text": "SequenceDiagramRemoverCategoria"
 												},
@@ -125344,7 +125344,7 @@
 													"font": "Arial;13;1",
 													"left": 13,
 													"top": 13,
-													"width": 12.55908203125,
+													"width": 14.72998046875,
 													"height": 13,
 													"text": "sd"
 												}
@@ -241665,7 +241665,7 @@
 							"_parent": {
 								"$ref": "AAAAAAGhaPpACLuyocg="
 							},
-							"name": "EstabelecimentoPreferencia",
+							"name": "EstabelecimentoPreferenciaController",
 							"ownedElements": [
 								{
 									"_type": "UMLDependency",
@@ -241797,6 +241797,7 @@
 										"$ref": "AAAAAAGiUywR5+FtENY="
 									},
 									"name": "Create",
+									"documentation": "GET",
 									"parameters": [
 										{
 											"_type": "UMLParameter",
@@ -241825,6 +241826,7 @@
 										"$ref": "AAAAAAGiUywR5+FtENY="
 									},
 									"name": "Create",
+									"documentation": "POST",
 									"parameters": [
 										{
 											"_type": "UMLParameter",
@@ -250634,7 +250636,7 @@
 											"top": 207,
 											"width": 289.39599609375,
 											"height": 13,
-											"text": "EstabelecimentoPreferencia"
+											"text": "EstabelecimentoPreferenciaController"
 										},
 										{
 											"_type": "LabelView",
