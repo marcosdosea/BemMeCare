@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.DTO;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
@@ -931,5 +931,45 @@ public class AgendamentoServiceTests
             PrecoCobrado = preco
         });
         contexto.SaveChanges();
+    }
+
+    [TestMethod]
+    public void GetAllPreferencia_QuandoClientePossuiAgendamentos_DeveRetornarAgendamentosComStatus()
+    {
+        // Arrange
+        var agendamento = new Agendamento
+        {
+            Id = proximoIdAgendamento++,
+            IdPessoaCliente = IdCliente,
+            IdEstabelecimento = 1,
+            IdProfissional = IdProfissionalA,
+            DataHoraAtendimento = new DateTime(2026, 12, 10, 14, 0, 0),
+            DuracaoMinutos = 30,
+            PrecoFinal = 50.00m,
+            StatusAgendamento = "Agendado",
+            StatusPagamento = "Pendente"
+        };
+        contexto.Agendamentos.Add(agendamento);
+        contexto.SaveChanges();
+        AdicionarServicoAoAgendamento(agendamento.Id, IdServicoCorte, 50.00m);
+
+        // Act
+        var resultado = servico.GetAllPreferencia(IdCliente, 1).ToList();
+
+        // Assert
+        Assert.HasCount(1, resultado);
+        Assert.AreEqual("Agendado", resultado[0].Status);
+        Assert.AreEqual(50.00m, resultado[0].PrecoTotal);
+        Assert.AreEqual(1, resultado[0].Servicos.Count());
+    }
+
+    [TestMethod]
+    public void GetAllPreferencia_QuandoClienteNaoPossuiAgendamentos_DeveRetornarColecaoVazia()
+    {
+        // Act
+        var resultado = servico.GetAllPreferencia(IdOutroCliente, 1).ToList();
+
+        // Assert
+        Assert.IsEmpty(resultado);
     }
 }
