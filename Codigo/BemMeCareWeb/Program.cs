@@ -46,7 +46,8 @@ namespace BemMeCareWeb
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
                 options.Lockout.MaxFailedAccessAttempts = 5;
                 options.Lockout.AllowedForNewUsers = true;
-            }).AddEntityFrameworkStores<IdentityContext>();
+            }).AddRoles<IdentityRole>()
+              .AddEntityFrameworkStores<IdentityContext>();
 
             builder.Services.ConfigureApplicationCookie(options =>
             {
@@ -74,6 +75,19 @@ namespace BemMeCareWeb
             builder.Services.AddTransient<IAgendamentoService, AgendamentoService>();
 
             var app = builder.Build();
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                string[] roles = ["Administrador", "Profissional", "Atendente", "Cliente"];
+                foreach (var role in roles)
+                {
+                    if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
+                    {
+                        roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
+                    }
+                }
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
