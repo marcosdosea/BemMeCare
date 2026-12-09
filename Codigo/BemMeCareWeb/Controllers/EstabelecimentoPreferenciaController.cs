@@ -11,13 +11,16 @@ namespace BemMeCareWeb.Controllers
         private const uint idClienteProvisorio = 1;
         private readonly IEstabelecimentoService estabelecimentoService;
         private readonly IAgendamentoService agendamentoService;
+        private readonly IPessoaService pessoaService;
 
         public EstabelecimentoPreferenciaController(
             IEstabelecimentoService estabelecimentoService,
-            IAgendamentoService agendamentoService)
+            IAgendamentoService agendamentoService,
+            IPessoaService pessoaService)
         {
             this.estabelecimentoService = estabelecimentoService;
             this.agendamentoService = agendamentoService;
+            this.pessoaService = pessoaService;
         }
 
         // GET: EstabelecimentoPreferenciaController
@@ -61,7 +64,9 @@ namespace BemMeCareWeb.Controllers
                 return View(new EstabelecimentoPreferenciaViewModel());
             }
 
-            return View(estabelecimento.ToPreferenciaViewModel());
+            var viewModel = estabelecimento.ToPreferenciaViewModel();
+            viewModel.NomeDono = pessoaService.Get(estabelecimento.IdPessoa)?.Nome;
+            return View(viewModel);
         }
 
         // POST: EstabelecimentoPreferenciaController/Create
