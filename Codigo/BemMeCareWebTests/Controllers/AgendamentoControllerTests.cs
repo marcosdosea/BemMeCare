@@ -256,7 +256,7 @@ public class AgendamentoControllerTests
     }
 
     [TestMethod]
-    public void Create_QuandoDadosValidos_DeveCriarAgendamentoERedirecionarParaServico()
+    public void Create_QuandoDadosValidos_DeveCriarAgendamentoERedirecionarParaEstabelecimentoPreferenciaDetails()
     {
         // Arrange
         var dataAlvo = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
@@ -279,7 +279,10 @@ public class AgendamentoControllerTests
         var resultado = controller.Create(selecao);
 
         // Assert
-        VerificarRedirecionamento(resultado, nameof(AgendamentoController.Servico));
+        var redirectResult = Assert.IsInstanceOfType<RedirectToActionResult>(resultado);
+        Assert.AreEqual(nameof(EstabelecimentoPreferenciaController.Details), redirectResult.ActionName);
+        Assert.AreEqual("EstabelecimentoPreferencia", redirectResult.ControllerName);
+        Assert.AreEqual(1u, redirectResult.RouteValues?["id"]);
         Assert.IsNotNull(dtoEnviado);
         Assert.AreEqual(selecao.IdProfissional, dtoEnviado.IdProfissional);
         Assert.IsTrue(dtoEnviado.IdServicosSelecionados.SequenceEqual(selecao.IdServicosSelecionados));

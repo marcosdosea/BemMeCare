@@ -11,19 +11,24 @@ namespace BemMeCareWeb.Controllers
         private const uint idClienteProvisorio = 1;
         private readonly IEstabelecimentoService estabelecimentoService;
         private readonly IAgendamentoService agendamentoService;
+        private readonly IPessoaService pessoaService;
 
         public EstabelecimentoPreferenciaController(
             IEstabelecimentoService estabelecimentoService,
-            IAgendamentoService agendamentoService)
+            IAgendamentoService agendamentoService,
+            IPessoaService pessoaService)
         {
             this.estabelecimentoService = estabelecimentoService;
             this.agendamentoService = agendamentoService;
+            this.pessoaService = pessoaService;
         }
 
         // GET: EstabelecimentoPreferenciaController
         public ActionResult Index()
         {
             var idCliente = idClienteProvisorio;
+            // Quando a sessão estiver configurada: HttpContext.Session.GetString("NomeUsuario") ?? "Cliente"
+            ViewBag.NomeCliente = "Ana Carla";
             var listaEstabelecimentos = estabelecimentoService.GetByPreferencia(idCliente);
             var listaEstabelecimentoViewModel = listaEstabelecimentos.ToPreferenciaViewModel();
             return View(listaEstabelecimentoViewModel);
@@ -53,9 +58,14 @@ namespace BemMeCareWeb.Controllers
         public ActionResult Create(uint id)
         {
             var estabelecimento = estabelecimentoService.Get(id);
-            var viewModel = estabelecimento != null
-                ? estabelecimento.ToPreferenciaViewModel()
-                : new EstabelecimentoPreferenciaViewModel();
+            if (estabelecimento == null)
+            {
+                ModelState.AddModelError(string.Empty, "Estabelecimento não encontrado.");
+                return View(new EstabelecimentoPreferenciaViewModel());
+            }
+
+            var viewModel = estabelecimento.ToPreferenciaViewModel();
+            viewModel.NomeDono = pessoaService.Get(estabelecimento.IdPessoa)?.Nome;
             return View(viewModel);
         }
 

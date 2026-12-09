@@ -15,6 +15,7 @@ public class EstabelecimentoPreferenciaControllerTests
 
     private Mock<IEstabelecimentoService> estabelecimentoServiceMock = null!;
     private Mock<IAgendamentoService> agendamentoServiceMock = null!;
+    private Mock<IPessoaService> pessoaServiceMock = null!;
     private EstabelecimentoPreferenciaController controller = null!;
 
     [TestInitialize]
@@ -22,6 +23,11 @@ public class EstabelecimentoPreferenciaControllerTests
     {
         estabelecimentoServiceMock = new Mock<IEstabelecimentoService>();
         agendamentoServiceMock = new Mock<IAgendamentoService>();
+        pessoaServiceMock = new Mock<IPessoaService>();
+
+        pessoaServiceMock
+            .Setup(service => service.Get(10))
+            .Returns(new Pessoa { Id = 10, Nome = "Maria Silva" });
 
         estabelecimentoServiceMock
             .Setup(service => service.GetByPreferencia(idClienteEsperado))
@@ -41,7 +47,8 @@ public class EstabelecimentoPreferenciaControllerTests
 
         controller = new EstabelecimentoPreferenciaController(
             estabelecimentoServiceMock.Object,
-            agendamentoServiceMock.Object);
+            agendamentoServiceMock.Object,
+            pessoaServiceMock.Object);
     }
 
     [TestMethod]

@@ -316,50 +316,77 @@ button.bmc-campo:hover:not(:disabled) {
   color: #FFFFFF;
 }
 
-.register-card {
-  background-color: #FFF7F0;
-  border-color: #F5D7D1;
+/* Estabelecimentos de Preferência */
+.preferencia-container {
+  max-width: 760px;
 }
 
-.register-card .form-control,
-.register-card .form-select {
-  width: 100%;
-  min-height: 2.75rem;
-  background-color: #FFFFFF;
-  color: #6B1025;
-  border: 1px solid #E2C2BA;
-  border-radius: 0.5rem;
-  font: 500 17px "Roboto", sans-serif;
+.preferencia-titulo {
+  color: #6b1d2f;
 }
 
-.register-card .form-control:focus,
-.register-card .form-select:focus {
-  background-color: #FFFFFF;
-  color: #6B1025;
-  border-color: #A12A43;
-  box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
+.preferencia-subtitulo {
+  color: #8a4b58;
 }
 
-.pessoa-cadastro {
-  max-width: 1100px;
-  margin: 0 auto;
+.preferencia-card {
+  background-color: #fffaf7;
+  border-color: #f0dcd5 !important;
 }
 
-.pessoa-cadastro .form-control,
-.pessoa-cadastro .form-select {
-  width: 100%;
-  min-height: 2.75rem;
-  background-color: #FFFFFF;
-  color: #6B1025;
-  border: 1px solid #E2C2BA;
-  border-radius: 0.5rem;
-  font: 500 17px "Roboto", sans-serif;
+.preferencia-avatar {
+  width: 64px;
+  height: 64px;
+  background-color: #f3d6d2;
 }
 
-.pessoa-cadastro .form-control:focus,
-.pessoa-cadastro .form-select:focus {
-  background-color: #FFFFFF;
-  color: #6B1025;
-  border-color: #A12A43;
-  box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
+.btn-bemmecare-outline {
+  width: 40px;
+  height: 40px;
+  border-color: #e5cfd3;
+  color: #6b1d2f;
+  background-color: #ffffff;
+}
+
+.btn-bemmecare-primary {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  background-color: #9e223d;
+  border-color: #9e223d;
+  color: #ffffff;
+}
+
+.btn-bemmecare-primary:hover {
+  background-color: #841b32;
+  border-color: #841b32;
+  color: #ffffff;
+}
+
+.preferencia-avatar-lg {
+  width: 120px;
+  height: 120px;
+  background-color: #fff6f0;
+  border: 1px solid #f0dcd5;
+}
+
+.preferencia-divisor {
+  border-color: #f0dcd5;
+  opacity: 1;
+}
+
+.preferencia-validation-summary ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+
+.preferencia-card-ativo {
+  border-left: 4px solid #9e223d !important;
+}
+
+.btn-bemmecare-cancelar {
+  border-color: #e5cfd3;
+  color: #6b1d2f;
+  background-color: #ffffff;
 }

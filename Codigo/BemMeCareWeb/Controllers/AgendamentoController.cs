@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
@@ -157,8 +157,10 @@ namespace BemMeCareWeb.Controllers
 
             var resultado = agendamentoService.Create(selecaoDTO, idEstabelecimento, idPessoa);
 
-            // Sucesso: manda de volta para começo do processo de agendamento provisoriamente
-            return RedirectToAction(nameof(Servico));
+            return RedirectToAction(
+                nameof(EstabelecimentoPreferenciaController.Details),
+                "EstabelecimentoPreferencia",
+                new { id = idEstabelecimento });
         }
     }
 }
