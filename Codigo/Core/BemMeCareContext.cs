@@ -254,6 +254,8 @@ public partial class BemMeCareContext : DbContext
 
             entity.HasIndex(e => e.Email, "email_UNIQUE").IsUnique();
 
+            entity.HasIndex(e => e.IdIdentity, "idIdentity_UNIQUE").IsUnique();
+
             entity.HasIndex(e => e.Telefone, "telefone_UNIQUE").IsUnique();
 
             entity.Property(e => e.Id).HasColumnName("id");
@@ -291,6 +293,7 @@ public partial class BemMeCareContext : DbContext
             entity.Property(e => e.Genero)
                 .HasMaxLength(45)
                 .HasColumnName("genero");
+            entity.Property(e => e.IdIdentity).HasColumnName("idIdentity");
             entity.Property(e => e.Nome)
                 .HasMaxLength(45)
                 .HasColumnName("nome");

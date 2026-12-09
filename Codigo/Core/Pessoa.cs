@@ -41,6 +41,8 @@ public partial class Pessoa
 
     public string? Estado { get; set; }
 
+    public string? IdIdentity { get; set; }
+
     public virtual ICollection<Agendamento> AgendamentoIdPessoaClienteNavigations { get; set; } = new List<Agendamento>();
 
     public virtual ICollection<Agendamento> AgendamentoIdPessoaMarcouNavigations { get; set; } = new List<Agendamento>();
