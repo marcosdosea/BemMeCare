@@ -19,19 +19,19 @@
 
                     <div id="credentialsStep">
                         <div class="form-group mb-3">
-                            <label asp-for="Input.Email" class="form-label">E-mail</label>
+                            <label asp-for="Input.Email" class="form-label">E-mail <span class="required-mark" aria-hidden="true">*</span></label>
                             <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.com" />
                             <span asp-validation-for="Input.Email" class="text-danger"></span>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label asp-for="Input.Password" class="form-label">Senha</label>
+                            <label asp-for="Input.Password" class="form-label">Senha <span class="required-mark" aria-hidden="true">*</span></label>
                             <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Senha" />
                             <span asp-validation-for="Input.Password" class="text-danger"></span>
                         </div>
 
                         <div class="form-group mb-4">
-                            <label asp-for="Input.ConfirmPassword" class="form-label">Confirme sua senha</label>
+                            <label asp-for="Input.ConfirmPassword" class="form-label">Confirme sua senha <span class="required-mark" aria-hidden="true">*</span></label>
                             <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirme sua senha" />
                             <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
                         </div>
@@ -49,34 +49,34 @@
                     <div id="personalDataStep" class="d-none">
                         <div class="row">
                             <div class="col-12 col-md-6 form-group mb-3">
-                                <label asp-for="Input.Nome" class="form-label">Nome</label>
-                                <input asp-for="Input.Nome" class="form-control" autocomplete="name" />
+                                <label asp-for="Input.Nome" class="form-label">Nome <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.Nome" class="form-control personal-field" autocomplete="name" />
                                 <span asp-validation-for="Input.Nome" class="text-danger"></span>
                             </div>
                             <div class="col-12 col-md-6 form-group mb-3">
                                 <label asp-for="Input.Cpf" class="form-label">CPF</label>
-                                <input asp-for="Input.Cpf" class="form-control" inputmode="numeric" />
+                                <input asp-for="Input.Cpf" class="form-control personal-field" inputmode="numeric" />
                                 <span asp-validation-for="Input.Cpf" class="text-danger"></span>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12 col-md-6 form-group mb-3">
-                                <label asp-for="Input.Telefone" class="form-label">Telefone</label>
-                                <input asp-for="Input.Telefone" class="form-control" autocomplete="tel" />
+                                <label asp-for="Input.Telefone" class="form-label">Telefone <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.Telefone" class="form-control personal-field" autocomplete="tel" />
                                 <span asp-validation-for="Input.Telefone" class="text-danger"></span>
                             </div>
                             <div class="col-12 col-md-6 form-group mb-3">
-                                <label asp-for="Input.DataDeNascimento" class="form-label">Data de nascimento</label>
-                                <input asp-for="Input.DataDeNascimento" class="form-control" />
+                                <label asp-for="Input.DataDeNascimento" class="form-label">Data de nascimento <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.DataDeNascimento" class="form-control personal-field" />
                                 <span asp-validation-for="Input.DataDeNascimento" class="text-danger"></span>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12 col-md-4 form-group mb-3">
-                                <label asp-for="Input.Cor" class="form-label">Cor</label>
-                                <select asp-for="Input.Cor" class="form-select">
+                                <label asp-for="Input.Cor" class="form-label">Cor <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Cor" class="form-select personal-field">
                                     <option value="">Selecione</option>
                                     <option>Branca</option>
                                     <option>Preta</option>
@@ -87,8 +87,8 @@
                                 <span asp-validation-for="Input.Cor" class="text-danger"></span>
                             </div>
                             <div class="col-12 col-md-4 form-group mb-3">
-                                <label asp-for="Input.Sexualidade" class="form-label">Sexualidade</label>
-                                <select asp-for="Input.Sexualidade" class="form-select">
+                                <label asp-for="Input.Sexualidade" class="form-label">Sexualidade <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Sexualidade" class="form-select personal-field">
                                     <option value="">Selecione</option>
                                     <option>Heterossexual</option>
                                     <option>Homossexual</option>
@@ -100,8 +100,8 @@
                                 <span asp-validation-for="Input.Sexualidade" class="text-danger"></span>
                             </div>
                             <div class="col-12 col-md-4 form-group mb-3">
-                                <label asp-for="Input.Genero" class="form-label">Gênero</label>
-                                <select asp-for="Input.Genero" class="form-select">
+                                <label asp-for="Input.Genero" class="form-label">Gênero <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Genero" class="form-select personal-field">
                                     <option value="">Selecione</option>
                                     <option>Mulher</option>
                                     <option>Homem</option>
@@ -115,7 +115,7 @@
 
                         <div class="form-check mb-4">
                             <input id="Input_AceitaTermos" name="Input.AceitaTermos" type="checkbox" value="true" class="form-check-input" />
-                            <label asp-for="Input.AceitaTermos" class="form-check-label">Aceito os termos de uso e privacidade</label>
+                            <label asp-for="Input.AceitaTermos" class="form-check-label">Aceito os termos de uso e privacidade <span class="required-mark" aria-hidden="true">*</span></label>
                             <span asp-validation-for="Input.AceitaTermos" class="text-danger d-block"></span>
                         </div>
 

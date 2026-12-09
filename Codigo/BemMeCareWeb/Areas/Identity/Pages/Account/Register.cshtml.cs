@@ -109,7 +109,6 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             [Display(Name = "Nome")]
             public string Nome { get; set; }
 
-            [Required(ErrorMessage = "O CPF é obrigatório.")]
             [StringLength(11, MinimumLength = 11, ErrorMessage = "O CPF deve ter 11 caracteres.")]
             [Display(Name = "CPF")]
             public string Cpf { get; set; }
