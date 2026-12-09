@@ -98,6 +98,7 @@
 
                                     @if (agendamento.StatusAgendamento is not "CA" and not "CO")
                                     {
+                                        <a asp-controller="ExecutarProcedimento" asp-action="Atender" asp-route-id="@agendamento.Id">Atender</a>
                                         <form asp-action="Cancel" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@agendamento.Id" />
                                             <input type="hidden" name="data" value="@dataReferencia" />
