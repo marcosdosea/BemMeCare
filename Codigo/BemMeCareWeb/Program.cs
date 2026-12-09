@@ -2,9 +2,11 @@
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
 using Service;
+using BemMeCareWeb.Helpers;
 using Core.Identity.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace BemMeCareWeb
 {
@@ -74,6 +76,18 @@ namespace BemMeCareWeb
             
             builder.Services.AddTransient<IAgendamentoService, AgendamentoService>();
 
+            // Configuração do envio de e-mails para o usuário
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
+
+            // Configuração de Session State
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())
@@ -102,6 +116,8 @@ namespace BemMeCareWeb
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseSession();
 
             app.MapRazorPages();
             app.MapStaticAssets();
