@@ -38,6 +38,8 @@ namespace BemMeCareWeb.Controllers
                 return NotFound();
             }
 
+            HttpContext.Session.SetInt32("idEstabelecimentoPreferencia", (int)id);
+
             var agendamentos = agendamentoService.GetAllPreferencia(idClienteProvisorio, id);
             var viewModel = new EstabelecimentoPreferenciaDetailsViewModel
             {

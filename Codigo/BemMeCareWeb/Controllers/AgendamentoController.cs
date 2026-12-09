@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
@@ -11,7 +11,6 @@ namespace BemMeCareWeb.Controllers
     public class AgendamentoController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema
-        private const uint idEstabelecimentoProvisorio = 1;
         private const uint idPessoaProvisorio = 1;
         private readonly IProfissionalService profissionalService;
         private readonly IAgendamentoService agendamentoService;
@@ -26,11 +25,22 @@ namespace BemMeCareWeb.Controllers
             this.pessoaService = pessoaService;
         }
 
+        private uint? ObterIdEstabelecimentoPreferencia()
+        {
+            var id = HttpContext.Session.GetInt32("idEstabelecimentoPreferencia");
+            return id.HasValue && id.Value > 0 ? (uint)id.Value : null;
+        }
+
         // GET: Agendamento/Servico
         public ActionResult Servico(SelecaoAgendamentoViewModel selecao)
         {
-            uint idEstabelecimento = idEstabelecimentoProvisorio;
-            var profissionalServico = profissionalService.GetServicosProfissionais(idEstabelecimento);
+            var idEstabelecimento = ObterIdEstabelecimentoPreferencia();
+            if (idEstabelecimento is null)
+            {
+                return RedirectToAction("Index", "EstabelecimentoPreferencia");
+            }
+
+            var profissionalServico = profissionalService.GetServicosProfissionais(idEstabelecimento.Value);
             var agendamentoServicosViewModel = profissionalServico.ToViewModel();
             agendamentoServicosViewModel.Selecao = selecao;
 
@@ -46,7 +56,12 @@ namespace BemMeCareWeb.Controllers
                 return RedirectToAction(nameof(Servico));
             }
 
-            var idEstabelecimento = idEstabelecimentoProvisorio;
+            var idEstabelecimentoSessao = ObterIdEstabelecimentoPreferencia();
+            if (idEstabelecimentoSessao is null)
+            {
+                return RedirectToAction("Index", "EstabelecimentoPreferencia");
+            }
+            uint idEstabelecimento = idEstabelecimentoSessao.Value;
 
             var hoje = DateOnly.FromDateTime(DateTime.Now);
             if (selecao.DataDoAgendamento is null || selecao.DataDoAgendamento < hoje)
@@ -101,7 +116,13 @@ namespace BemMeCareWeb.Controllers
                 return RedirectToAction(nameof(Servico));
             }
 
-            var idEstabelecimento = idEstabelecimentoProvisorio;
+            var idEstabelecimentoSessao = ObterIdEstabelecimentoPreferencia();
+            if (idEstabelecimentoSessao is null)
+            {
+                return RedirectToAction("Index", "EstabelecimentoPreferencia");
+            }
+            uint idEstabelecimento = idEstabelecimentoSessao.Value;
+
             var selecaoDTO = selecao.ToEntity();
 
             if (!agendamentoService.ValidateProfissionalServicosAgendamento(selecaoDTO, idEstabelecimento))
@@ -151,11 +172,16 @@ namespace BemMeCareWeb.Controllers
                 return RedirectToAction(nameof(Servico));
             }
 
-            var idEstabelecimento = idEstabelecimentoProvisorio;
+            var idEstabelecimento = ObterIdEstabelecimentoPreferencia();
+            if (idEstabelecimento is null)
+            {
+                return RedirectToAction("Index", "EstabelecimentoPreferencia");
+            }
+
             var idPessoa = idPessoaProvisorio;
             var selecaoDTO = selecao.ToEntity();
 
-            var resultado = agendamentoService.Create(selecaoDTO, idEstabelecimento, idPessoa);
+            var resultado = agendamentoService.Create(selecaoDTO, idEstabelecimento.Value, idPessoa);
 
             // Sucesso: manda de volta para começo do processo de agendamento provisoriamente
             return RedirectToAction(nameof(Servico));
