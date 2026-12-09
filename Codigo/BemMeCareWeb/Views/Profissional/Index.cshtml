@@ -21,7 +21,7 @@
             <tr>
                 <th>@Html.DisplayNameFor(model => model.EstaAtivo)</th>
                 <th>@Html.DisplayNameFor(model => model.Nome)</th>
-                <th>@Html.DisplayNameFor(model => model.Servicos)</th>
+                <th>@Html.DisplayNameFor(model => model.Categorias)</th>
                 <th>Ações</th>
             </tr>
         </thead>
@@ -31,7 +31,7 @@
                 <tr>
                     <td>@(item.EstaAtivo == 1 ? "Ativo" : "Inativo")</td>
                     <td>@Html.DisplayFor(modelItem => item.Nome)</td>
-                    <td>@string.Join(", ", item.Servicos.Select(servico => servico.Nome))</td>
+                    <td>@string.Join(", ", item.Categorias.Select(categoria => categoria.Nome))</td>
                     <td>
                         <a asp-action="Details" asp-route-id="@item.IdPessoa">Acessar</a>
                     </td>
