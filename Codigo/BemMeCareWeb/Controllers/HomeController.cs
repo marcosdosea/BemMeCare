@@ -1,9 +1,11 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace BemMeCareWeb.Controllers
 {
+    [AllowAnonymous]
     public class HomeController : Controller
     {
         public IActionResult Index()

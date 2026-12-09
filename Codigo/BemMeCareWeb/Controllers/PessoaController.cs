@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Models;
 using Core.Service;
 using BemMeCareWeb.Mappers;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize]
     public class PessoaController : Controller
     {
         private readonly IPessoaService pessoaService;
