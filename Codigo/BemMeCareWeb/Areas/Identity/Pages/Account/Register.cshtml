@@ -150,10 +150,60 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        const passwordInput = document.getElementById('Input_Password');
+        const confirmPasswordInput = document.getElementById('Input_ConfirmPassword');
+        const passwordError = document.querySelector('[data-valmsg-for="Input.Password"]');
+        const confirmPasswordError = document.querySelector('[data-valmsg-for="Input.ConfirmPassword"]');
+
+        function validatePassword() {
+            const password = passwordInput.value;
+            const passwordIsValid = password.length >= 8 &&
+                password.length <= 100 &&
+                /\d/.test(password) &&
+                /[A-Z]/.test(password) &&
+                /[^a-zA-Z0-9]/.test(password);
+
+            if (!passwordIsValid) {
+                const message = 'A senha deve ter entre 8 e 100 caracteres e conter pelo menos um número, uma letra maiúscula e um símbolo.';
+                passwordInput.setCustomValidity(message);
+                passwordError.textContent = message;
+                return false;
+            }
+
+            passwordInput.setCustomValidity('');
+            passwordError.textContent = '';
+
+            if (confirmPasswordInput.value !== password) {
+                const message = 'A senha e a confirmação de senha não coincidem.';
+                confirmPasswordInput.setCustomValidity(message);
+                confirmPasswordError.textContent = message;
+                return false;
+            }
+
+            confirmPasswordInput.setCustomValidity('');
+            confirmPasswordError.textContent = '';
+            return true;
+        }
+
+        passwordInput.addEventListener('input', function () {
+            passwordInput.setCustomValidity('');
+            passwordError.textContent = '';
+        });
+
+        confirmPasswordInput.addEventListener('input', function () {
+            confirmPasswordInput.setCustomValidity('');
+            confirmPasswordError.textContent = '';
+        });
+
         document.getElementById('continueToPersonalData').addEventListener('click', function () {
             const form = document.getElementById('registerForm');
             const credentialsStep = document.getElementById('credentialsStep');
             const personalDataStep = document.getElementById('personalDataStep');
+
+            if (!validatePassword()) {
+                passwordInput.reportValidity();
+                return;
+            }
 
             const credentialsAreValid = Array.from(
                 document.querySelectorAll('#credentialsStep input')

@@ -90,7 +90,8 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 8)]
+            [StringLength(100, ErrorMessage = "A senha deve ter entre 8 e 100 caracteres.", MinimumLength = 8)]
+            [RegularExpression(@"^(?=.*\d)(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).+$", ErrorMessage = "A senha deve conter pelo menos um número, uma letra maiúscula e um símbolo.")]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
             public string Password { get; set; }
@@ -101,7 +102,7 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             /// </summary>
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Compare("Password", ErrorMessage = "A senha e a confirmação de senha não coincidem.")]
             public string ConfirmPassword { get; set; }
 
             [Required(ErrorMessage = "O nome é obrigatório.")]
