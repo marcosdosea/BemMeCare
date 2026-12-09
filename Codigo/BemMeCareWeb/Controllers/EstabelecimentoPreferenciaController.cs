@@ -24,6 +24,8 @@ namespace BemMeCareWeb.Controllers
         public ActionResult Index()
         {
             var idCliente = idClienteProvisorio;
+            // Quando a sessão estiver configurada: HttpContext.Session.GetString("NomeUsuario") ?? "Cliente"
+            ViewBag.NomeCliente = "Ana Carla";
             var listaEstabelecimentos = estabelecimentoService.GetByPreferencia(idCliente);
             var listaEstabelecimentoViewModel = listaEstabelecimentos.ToPreferenciaViewModel();
             return View(listaEstabelecimentoViewModel);
