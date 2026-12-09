@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.DTO;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
@@ -127,6 +127,12 @@ namespace Service
                         .Select(ass => ass.IdServicoNavigation.Nome)
                         .ToList()
                 }).ToList();
+        }
+
+        public IEnumerable<AgendamentoPreferenciaDTO> GetAllPreferencia(uint idPessoa, uint idEstabelecimento)
+        {
+            // Sem impementação. Apenas para buildar o programa
+            return Enumerable.Empty<AgendamentoPreferenciaDTO>();
         }
 
         /// <summary>
