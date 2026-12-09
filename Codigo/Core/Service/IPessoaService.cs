@@ -10,4 +10,8 @@ public interface IPessoaService
     IEnumerable<Pessoa> GetByNome(string nome);
 
     string GetNome(uint id);
+
+    bool ExistsByEmail(string email, uint? id = null);
+    bool ExistsByCpf(string cpf, uint? id = null);
+    bool ExistsByTelefone(string telefone, uint? id = null);
 }

@@ -90,7 +90,8 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "A senha deve ter entre 8 e 100 caracteres.", MinimumLength = 8)]
+            [RegularExpression(@"^(?=.*\d)(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).+$", ErrorMessage = "A senha deve conter pelo menos um número, uma letra maiúscula e um símbolo.")]
             [DataType(DataType.Password)]
             [Display(Name = "Password")]
             public string Password { get; set; }
@@ -101,7 +102,7 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             /// </summary>
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Compare("Password", ErrorMessage = "A senha e a confirmação de senha não coincidem.")]
             public string ConfirmPassword { get; set; }
 
             [Required(ErrorMessage = "O nome é obrigatório.")]
@@ -145,6 +146,15 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         }
 
+        public async Task<IActionResult> OnGetEmailAvailabilityAsync(string email)
+        {
+            var exists = !string.IsNullOrWhiteSpace(email)
+                && (_pessoaService.ExistsByEmail(email)
+                    || await _userManager.FindByEmailAsync(email) != null);
+
+            return new JsonResult(new { exists });
+        }
+
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
@@ -153,6 +163,27 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             if (!Input.AceitaTermos)
             {
                 ModelState.AddModelError("Input.AceitaTermos", "É necessário aceitar os termos de uso e privacidade.");
+            }
+
+            if (ModelState.IsValid)
+            {
+                var emailJaExiste = _pessoaService.ExistsByEmail(Input.Email)
+                    || await _userManager.FindByEmailAsync(Input.Email) != null;
+
+                if (emailJaExiste)
+                {
+                    ModelState.AddModelError("Input.Email", "Este e-mail já está cadastrado.");
+                }
+
+                if (_pessoaService.ExistsByCpf(Input.Cpf))
+                {
+                    ModelState.AddModelError("Input.Cpf", "Este CPF já está cadastrado.");
+                }
+
+                if (_pessoaService.ExistsByTelefone(Input.Telefone))
+                {
+                    ModelState.AddModelError("Input.Telefone", "Este telefone já está cadastrado.");
+                }
             }
 
             if (ModelState.IsValid)
