@@ -70,14 +70,19 @@ public class AgendamentoControllerTests
                 1))
             .Returns(ObterResumoDeTeste(horarioAlvo));
 
+        var session = new FakeSession();
+        session.SetInt32("idEstabelecimentoPreferencia", 1);
+        var httpContext = new DefaultHttpContext { Session = session };
+
         controller = new AgendamentoController(
             profissionalServiceMock.Object,
             agendamentoServiceMock.Object,
             horarioServiceMock.Object,
             pessoaServiceMock.Object)
         {
+            ControllerContext = new ControllerContext { HttpContext = httpContext },
             TempData = new TempDataDictionary(
-                new DefaultHttpContext(),
+                httpContext,
                 Mock.Of<ITempDataProvider>())
         };
     }
@@ -354,5 +359,21 @@ public class AgendamentoControllerTests
             DuracaoTotalEmMinutos = 60,
             HorarioAtendimento = horario
         };
+    }
+
+    private sealed class FakeSession : ISession
+    {
+        private readonly Dictionary<string, byte[]> store = new();
+
+        public string Id => "test-session";
+        public bool IsAvailable => true;
+        public IEnumerable<string> Keys => store.Keys;
+
+        public void Clear() => store.Clear();
+        public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task LoadAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public void Remove(string key) => store.Remove(key);
+        public void Set(string key, byte[] value) => store[key] = value;
+        public bool TryGetValue(string key, out byte[] value) => store.TryGetValue(key, out value!);
     }
 }

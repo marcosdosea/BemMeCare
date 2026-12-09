@@ -3,6 +3,7 @@ using BemMeCareWeb.Models;
 using Core;
 using Core.DTO;
 using Core.Service;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
@@ -39,9 +40,14 @@ public class EstabelecimentoPreferenciaControllerTests
             .Setup(service => service.GetAllPreferencia(idClienteEsperado, 1))
             .Returns(ObterAgendamentosDeTeste());
 
+        var httpContext = new DefaultHttpContext { Session = Mock.Of<ISession>() };
+
         controller = new EstabelecimentoPreferenciaController(
             estabelecimentoServiceMock.Object,
-            agendamentoServiceMock.Object);
+            agendamentoServiceMock.Object)
+        {
+            ControllerContext = new ControllerContext { HttpContext = httpContext }
+        };
     }
 
     [TestMethod]
