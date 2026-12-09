@@ -101,6 +101,7 @@ namespace BemMeCareWeb
                         roleManager.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
                     }
                 }
+
             }
 
             // Configure the HTTP request pipeline.

@@ -1,67 +1,176 @@
 ﻿@page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Criar conta";
 }
 
-<h1>@ViewData["Title"]</h1>
-
-<div class="row">
-    <div class="col-md-4">
-        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <h2>Create a new account.</h2>
-            <hr />
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label asp-for="Input.Email">Email</label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.Password">Password</label>
-                <span asp-validation-for="Input.Password" class="text-danger"></span>
-            </div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
-                <label asp-for="Input.ConfirmPassword">Confirm Password</label>
-                <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
+<div class="container py-4 register-page">
+    <div class="text-center mb-4">
+        <h1 class="fw-bold" style="font-size: 2rem;">BemMeCare</h1>
     </div>
-    <div class="col-md-6 col-md-offset-2">
-        <section>
-            <h3>Use another service to register.</h3>
-            <hr />
-            @{
-                if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                {
-                    <div>
-                        <p>
-                            There are no external authentication services configured. See this <a href="https://go.microsoft.com/fwlink/?LinkID=532715">article
-                            about setting up this ASP.NET application to support logging in via external services</a>.
-                        </p>
-                    </div>
-                }
-                else
-                {
-                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                        <div>
-                            <p>
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-primary" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">@provider.DisplayName</button>
-                                }
-                            </p>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-11 col-md-10 col-lg-8 col-xl-7">
+            <div class="card shadow-sm border-1 p-4 register-card">
+                <h2 class="text-center mb-4" style="color: #6B1025; font: 600 22px 'Roboto', sans-serif;">Criar conta</h2>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+
+                    <div id="credentialsStep">
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Email" class="form-label">E-mail <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
                         </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Password" class="form-label">Senha <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Senha" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Input.ConfirmPassword" class="form-label">Confirme sua senha <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirme sua senha" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="small text-decoration-none" style="color: #6B1025;">
+                                Já tenho conta
+                            </a>
+                            <button id="continueToPersonalData" type="button" class="btn btn-bmc-medio rounded-pill px-4 py-2 shadow-sm">
+                                Continuar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="personalDataStep" class="d-none">
+                        <div class="row">
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Nome" class="form-label">Nome <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.Nome" class="form-control personal-field" autocomplete="name" />
+                                <span asp-validation-for="Input.Nome" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Cpf" class="form-label">CPF</label>
+                                <input asp-for="Input.Cpf" class="form-control personal-field" inputmode="numeric" />
+                                <span asp-validation-for="Input.Cpf" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Telefone" class="form-label">Telefone <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.Telefone" class="form-control personal-field" autocomplete="tel" />
+                                <span asp-validation-for="Input.Telefone" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.DataDeNascimento" class="form-label">Data de nascimento <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input asp-for="Input.DataDeNascimento" class="form-control personal-field" />
+                                <span asp-validation-for="Input.DataDeNascimento" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Cor" class="form-label">Cor <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Cor" class="form-select personal-field">
+                                    <option value="">Selecione</option>
+                                    <option>Branca</option>
+                                    <option>Preta</option>
+                                    <option>Parda</option>
+                                    <option>Amarela</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Cor" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Sexualidade" class="form-label">Sexualidade <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Sexualidade" class="form-select personal-field">
+                                    <option value="">Selecione</option>
+                                    <option>Heterossexual</option>
+                                    <option>Homossexual</option>
+                                    <option>Bissexual</option>
+                                    <option>Pansexual</option>
+                                    <option>Assexual</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Sexualidade" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Genero" class="form-label">Gênero <span class="required-mark" aria-hidden="true">*</span></label>
+                                <select asp-for="Input.Genero" class="form-select personal-field">
+                                    <option value="">Selecione</option>
+                                    <option>Mulher</option>
+                                    <option>Homem</option>
+                                    <option>Não binário</option>
+                                    <option>Outro</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Genero" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input id="Input_AceitaTermos" name="Input.AceitaTermos" type="checkbox" value="true" class="form-check-input" />
+                            <label asp-for="Input.AceitaTermos" class="form-check-label">Aceito os termos de uso e privacidade <span class="required-mark" aria-hidden="true">*</span></label>
+                            <span asp-validation-for="Input.AceitaTermos" class="text-danger d-block"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button id="backToCredentials" type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                Voltar
+                            </button>
+                            <button id="registerSubmit" type="submit" class="btn btn-bmc-medio rounded-pill px-4 py-2 shadow-sm">
+                                Criar conta
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <div class="text-center my-3 text-muted small">Ou</div>
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn btn-outline-secondary rounded-pill py-2" name="provider" value="@provider.Name" title="Criar conta usando @provider.DisplayName">
+                                Continuar com @provider.DisplayName
+                            </button>
+                        }
                     </form>
                 }
-            }
-        </section>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('continueToPersonalData').addEventListener('click', function () {
+            const form = document.getElementById('registerForm');
+            const credentialsStep = document.getElementById('credentialsStep');
+            const personalDataStep = document.getElementById('personalDataStep');
+
+            const credentialsAreValid = Array.from(
+                document.querySelectorAll('#credentialsStep input')
+            ).every(input => input.checkValidity());
+
+            if (!credentialsAreValid) {
+                form.querySelector('#credentialsStep input:invalid')?.reportValidity();
+                return;
+            }
+
+            credentialsStep.classList.add('d-none');
+            personalDataStep.classList.remove('d-none');
+        });
+
+        document.getElementById('backToCredentials').addEventListener('click', function () {
+            document.getElementById('personalDataStep').classList.add('d-none');
+            document.getElementById('credentialsStep').classList.remove('d-none');
+        });
+    </script>
 }
