@@ -55,10 +55,13 @@ namespace BemMeCareWeb.Controllers
         public ActionResult Create(uint id)
         {
             var estabelecimento = estabelecimentoService.Get(id);
-            var viewModel = estabelecimento != null
-                ? estabelecimento.ToPreferenciaViewModel()
-                : new EstabelecimentoPreferenciaViewModel();
-            return View(viewModel);
+            if (estabelecimento == null)
+            {
+                ModelState.AddModelError(string.Empty, "Estabelecimento não encontrado.");
+                return View(new EstabelecimentoPreferenciaViewModel());
+            }
+
+            return View(estabelecimento.ToPreferenciaViewModel());
         }
 
         // POST: EstabelecimentoPreferenciaController/Create
