@@ -4,7 +4,6 @@ using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core;
 using Core.Service;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
