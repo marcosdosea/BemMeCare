@@ -257,3 +257,50 @@ button.bmc-campo:hover:not(:disabled) {
   border-color: #A12A43;
   color: #FFFFFF;
 }
+
+/* Estabelecimentos de Preferência */
+.preferencia-container {
+  max-width: 760px;
+}
+
+.preferencia-titulo {
+  color: #6b1d2f;
+}
+
+.preferencia-subtitulo {
+  color: #8a4b58;
+}
+
+.preferencia-card {
+  background-color: #fffaf7;
+  border-color: #f0dcd5 !important;
+}
+
+.preferencia-avatar {
+  width: 64px;
+  height: 64px;
+  background-color: #f3d6d2;
+}
+
+.btn-bemmecare-outline {
+  width: 40px;
+  height: 40px;
+  border-color: #e5cfd3;
+  color: #6b1d2f;
+  background-color: #ffffff;
+}
+
+.btn-bemmecare-primary {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  background-color: #9e223d;
+  border-color: #9e223d;
+  color: #ffffff;
+}
+
+.btn-bemmecare-primary:hover {
+  background-color: #841b32;
+  border-color: #841b32;
+  color: #ffffff;
+}
