@@ -2,6 +2,64 @@ html {
   font-size: 14px;
 }
 
+.pessoa-cadastro {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.pessoa-cadastro .form-control,
+.pessoa-cadastro .form-select {
+  width: 100%;
+  min-height: 2.75rem;
+  background-color: #FFFFFF;
+  color: #6B1025;
+  border: 1px solid #E2C2BA;
+  border-radius: 0.5rem;
+  font: 500 17px "Roboto", sans-serif;
+}
+
+.pessoa-cadastro .form-control:focus,
+.pessoa-cadastro .form-select:focus {
+  background-color: #FFFFFF;
+  color: #6B1025;
+  border-color: #A12A43;
+  box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
+}
+
+.required-mark {
+  color: #A12A43;
+}
+
+.register-card .personal-field {
+  background-color: #FFF7F0;
+}
+
+.register-card .personal-field:focus {
+  background-color: #FFF7F0;
+}
+
+.login-card {
+  background-color: #FFF7F0;
+  border-color: #F5D7D1;
+}
+
+.login-card .form-control {
+  width: 100%;
+  min-height: 2.75rem;
+  background-color: #FFFFFF;
+  color: #6B1025;
+  border: 1px solid #E2C2BA;
+  border-radius: 0.5rem;
+  font: 500 17px "Roboto", sans-serif;
+}
+
+.login-card .form-control:focus {
+  background-color: #FFFFFF;
+  color: #6B1025;
+  border-color: #A12A43;
+  box-shadow: 0 0 0 0.2rem rgba(161, 42, 67, 0.2);
+}
+
 @media (min-width: 768px) {
   html {
     font-size: 16px;
