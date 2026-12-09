@@ -85,5 +85,23 @@ namespace Service
                 .Select(p => p.Nome)
                 .FirstOrDefault() ?? string.Empty;
         }
+
+        public bool ExistsByEmail(string email, uint? id = null)
+        {
+            return context.Pessoas.Any(p =>
+                p.Email == email && (!id.HasValue || p.Id != id.Value));
+        }
+
+        public bool ExistsByCpf(string cpf, uint? id = null)
+        {
+            return context.Pessoas.Any(p =>
+                p.Cpf == cpf && (!id.HasValue || p.Id != id.Value));
+        }
+
+        public bool ExistsByTelefone(string telefone, uint? id = null)
+        {
+            return context.Pessoas.Any(p =>
+                p.Telefone == telefone && (!id.HasValue || p.Id != id.Value));
+        }
     }
 }

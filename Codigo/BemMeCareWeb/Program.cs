@@ -35,9 +35,9 @@ namespace BemMeCareWeb
                 // Password settings
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = false;
-                options.Password.RequireNonAlphanumeric = false;
-                options.Password.RequireUppercase = false;
-                options.Password.RequiredLength = 6;
+                options.Password.RequireNonAlphanumeric = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequiredLength = 8;
 
                 // Default User settings.
                 options.User.AllowedUserNameCharacters =
