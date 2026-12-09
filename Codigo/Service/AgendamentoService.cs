@@ -129,10 +129,28 @@ namespace Service
                 }).ToList();
         }
 
+        /// <summary>
+        /// Obtém todos os agendamentos realizados por um cliente em um estabelecimento.
+        /// </summary>
+        /// <param name="idPessoa">Id do cliente.</param>
+        /// <param name="idEstabelecimento">Id do estabelecimento acessado.</param>
+        /// <returns>Lista com informação de todos os agendamentos do cliente do estabelecimento acessado.</returns>
         public IEnumerable<AgendamentoPreferenciaDTO> GetAllPreferencia(uint idPessoa, uint idEstabelecimento)
         {
-            // Sem impementação. Apenas para buildar o programa
-            return Enumerable.Empty<AgendamentoPreferenciaDTO>();
+            return context.Agendamentos
+                .AsNoTracking()
+                .Where(a => a.IdPessoaCliente == idPessoa && a.IdEstabelecimento == idEstabelecimento)
+                .Select(a => new AgendamentoPreferenciaDTO
+                {
+                    NomeProfissional = a.Profissional.IdPessoaNavigation.Nome,
+                    HorarioAtendimento = a.DataHoraAtendimento,
+                    PrecoTotal = a.PrecoFinal,
+                    DuracaoTotalEmMinutos = a.DuracaoMinutos,
+                    Status = a.StatusAgendamento,
+                    Servicos = a.Agendamentoservicos
+                        .Select(ass => ass.IdServicoNavigation.Nome)
+                        .ToList()
+                }).ToList();
         }
 
         /// <summary>

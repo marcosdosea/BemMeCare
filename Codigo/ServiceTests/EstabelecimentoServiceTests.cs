@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
 using Service;
@@ -364,5 +364,74 @@ public class EstabelecimentoServiceTests
 
         // Assert
         Assert.HasCount(3, estabelecimentos);
+    }
+
+    [TestMethod]
+    public void GetByPreferencia_QuandoClientePossuiPreferencias_DeveRetornarApenasPreferenciasDoCliente()
+    {
+        // Arrange
+        var dono = new Pessoa { Id = 1, Nome = "Maria Silva", Cpf = "11111111111", Email = "maria@teste.com", Telefone = "79999990001" };
+        var cliente = new Pessoa { Id = 10, Nome = "João Cliente", Cpf = "22222222222", Email = "joao@teste.com", Telefone = "79999990002" };
+        contexto.Pessoas.AddRange(dono, cliente);
+
+        var estabelecimento = contexto.Estabelecimentos.Find(1u)!;
+        estabelecimento.IdPessoas.Add(cliente);
+        contexto.SaveChanges();
+
+        // Act
+        var preferencias = servicoEstabelecimento.GetByPreferencia(10).ToList();
+
+        // Assert
+        Assert.HasCount(1, preferencias);
+        Assert.AreEqual(1u, preferencias[0].Id);
+        Assert.AreEqual("Maria Silva", preferencias[0].IdPessoaNavigation.Nome);
+    }
+
+    [TestMethod]
+    public void GetByPreferencia_QuandoClienteNaoPossuiPreferencias_DeveRetornarColecaoVazia()
+    {
+        // Act
+        var preferencias = servicoEstabelecimento.GetByPreferencia(999).ToList();
+
+        // Assert
+        Assert.IsEmpty(preferencias);
+    }
+
+    [TestMethod]
+    public void CreatePreferencia_QuandoDadosValidos_DeveVincularEstabelecimentoAoCliente()
+    {
+        // Arrange
+        var dono = new Pessoa { Id = 1, Nome = "Maria Silva", Cpf = "11111111111", Email = "maria@teste.com", Telefone = "79999990001" };
+        var cliente = new Pessoa { Id = 10, Nome = "João Cliente", Cpf = "22222222222", Email = "joao@teste.com", Telefone = "79999990002" };
+        contexto.Pessoas.AddRange(dono, cliente);
+        contexto.SaveChanges();
+
+        // Act
+        servicoEstabelecimento.CreatePreferencia(10, 1);
+
+        // Assert
+        var preferencias = servicoEstabelecimento.GetByPreferencia(10).ToList();
+        Assert.HasCount(1, preferencias);
+        Assert.AreEqual(1u, preferencias[0].Id);
+    }
+
+    [TestMethod]
+    public void DeletePreferencia_QuandoPreferenciaExiste_DeveRemoverVinculo()
+    {
+        // Arrange
+        var dono = new Pessoa { Id = 1, Nome = "Maria Silva", Cpf = "11111111111", Email = "maria@teste.com", Telefone = "79999990001" };
+        var cliente = new Pessoa { Id = 10, Nome = "João Cliente", Cpf = "22222222222", Email = "joao@teste.com", Telefone = "79999990002" };
+        contexto.Pessoas.AddRange(dono, cliente);
+
+        var estabelecimento = contexto.Estabelecimentos.Find(1u)!;
+        estabelecimento.IdPessoas.Add(cliente);
+        contexto.SaveChanges();
+
+        // Act
+        servicoEstabelecimento.DeletePreferencia(10, 1);
+
+        // Assert
+        var preferencias = servicoEstabelecimento.GetByPreferencia(10).ToList();
+        Assert.IsEmpty(preferencias);
     }
 }
