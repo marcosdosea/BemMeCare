@@ -70,20 +70,55 @@ namespace Service
             return context.Estabelecimentos.Where(e => e.IdPessoa == idPessoa).AsNoTracking();
         }
 
+        /// <summary>
+        /// Obtém todos os estabelecimentos que o cliente adicionou a sua conta.
+        /// </summary>
+        /// <param name="idCliente">Id do cliente.</param>
+        /// <returns>Lista com os estabelecimentos que o cliente adicionou.</returns>
         public IEnumerable<Estabelecimento> GetByPreferencia(uint idCliente)
         {
-            // Sem impementação. Apenas para buildar o programa
-            return Enumerable.Empty<Estabelecimento>();
+            return context.Estabelecimentos
+                .AsNoTracking()
+                .Include(e => e.IdPessoaNavigation)
+                .Where(e => e.IdPessoas.Any(p => p.Id == idCliente));
         }
 
+        /// <summary>
+        /// Adiciona um estabelecimento na conta do cliente.
+        /// </summary>
+        /// <param name="idCliente">Id do cliente.</param>
+        /// <param name="idEstabelecimento">Id do estabelecimento a ser adicionado.</param>
         public void CreatePreferencia(uint idCliente, uint idEstabelecimento)
         {
-            // Sem impementação. Apenas para buildar o programa
+            var estabelecimento = context.Estabelecimentos
+                .Include(e => e.IdPessoas)
+                .FirstOrDefault(e => e.Id == idEstabelecimento);
+            var cliente = context.Pessoas.Find(idCliente);
+
+            if (estabelecimento != null && cliente != null && !estabelecimento.IdPessoas.Any(p => p.Id == idCliente))
+            {
+                estabelecimento.IdPessoas.Add(cliente);
+                context.SaveChanges();
+            }
         }
 
+        /// <summary>
+        /// Remove um estabelecimento da conta do cliente.
+        /// </summary>
+        /// <param name="idCliente">Id do cliente.</param>
+        /// <param name="idEstabelecimento">Id do estabelecimento a ser removido.</param>
         public void DeletePreferencia(uint idCliente, uint idEstabelecimento)
         {
-            // Sem impementação. Apenas para buildar o programa
+            var estabelecimento = context.Estabelecimentos
+                .Include(e => e.IdPessoas)
+                .FirstOrDefault(e => e.Id == idEstabelecimento);
+            var cliente = estabelecimento?.IdPessoas.FirstOrDefault(p => p.Id == idCliente);
+
+            if (cliente != null)
+            {
+                estabelecimento!.IdPessoas.Remove(cliente);
+                context.SaveChanges();
+            }
         }
     }
 }
