@@ -17,31 +17,117 @@
                 <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
 
-                    <div class="form-group mb-3">
-                        <label asp-for="Input.Email" class="form-label">E-mail</label>
-                        <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.com" />
-                        <span asp-validation-for="Input.Email" class="text-danger"></span>
+                    <div id="credentialsStep">
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Email" class="form-label">E-mail</label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.Password" class="form-label">Senha</label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Senha" />
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Input.ConfirmPassword" class="form-label">Confirme sua senha</label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirme sua senha" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="small text-decoration-none" style="color: #6B1025;">
+                                Já tenho conta
+                            </a>
+                            <button id="continueToPersonalData" type="button" class="btn btn-bmc-medio rounded-pill px-4 py-2 shadow-sm">
+                                Continuar
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="form-group mb-3">
-                        <label asp-for="Input.Password" class="form-label">Senha</label>
-                        <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Senha" />
-                        <span asp-validation-for="Input.Password" class="text-danger"></span>
-                    </div>
+                    <div id="personalDataStep" class="d-none">
+                        <div class="row">
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Nome" class="form-label">Nome</label>
+                                <input asp-for="Input.Nome" class="form-control" autocomplete="name" />
+                                <span asp-validation-for="Input.Nome" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Cpf" class="form-label">CPF</label>
+                                <input asp-for="Input.Cpf" class="form-control" inputmode="numeric" />
+                                <span asp-validation-for="Input.Cpf" class="text-danger"></span>
+                            </div>
+                        </div>
 
-                    <div class="form-group mb-4">
-                        <label asp-for="Input.ConfirmPassword" class="form-label">Confirme sua senha</label>
-                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="Confirme sua senha" />
-                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
-                    </div>
+                        <div class="row">
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.Telefone" class="form-label">Telefone</label>
+                                <input asp-for="Input.Telefone" class="form-control" autocomplete="tel" />
+                                <span asp-validation-for="Input.Telefone" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-6 form-group mb-3">
+                                <label asp-for="Input.DataDeNascimento" class="form-label">Data de nascimento</label>
+                                <input asp-for="Input.DataDeNascimento" class="form-control" />
+                                <span asp-validation-for="Input.DataDeNascimento" class="text-danger"></span>
+                            </div>
+                        </div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="small text-decoration-none" style="color: #6B1025;">
-                            Já tenho conta
-                        </a>
-                        <button id="registerSubmit" type="submit" class="btn btn-bmc-medio rounded-pill px-4 py-2 shadow-sm">
-                            Continuar
-                        </button>
+                        <div class="row">
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Cor" class="form-label">Cor</label>
+                                <select asp-for="Input.Cor" class="form-select">
+                                    <option value="">Selecione</option>
+                                    <option>Branca</option>
+                                    <option>Preta</option>
+                                    <option>Parda</option>
+                                    <option>Amarela</option>
+                                    <option>Indígena</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Cor" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Sexualidade" class="form-label">Sexualidade</label>
+                                <select asp-for="Input.Sexualidade" class="form-select">
+                                    <option value="">Selecione</option>
+                                    <option>Heterossexual</option>
+                                    <option>Homossexual</option>
+                                    <option>Bissexual</option>
+                                    <option>Pansexual</option>
+                                    <option>Assexual</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Sexualidade" class="text-danger"></span>
+                            </div>
+                            <div class="col-12 col-md-4 form-group mb-3">
+                                <label asp-for="Input.Genero" class="form-label">Gênero</label>
+                                <select asp-for="Input.Genero" class="form-select">
+                                    <option value="">Selecione</option>
+                                    <option>Mulher</option>
+                                    <option>Homem</option>
+                                    <option>Não binário</option>
+                                    <option>Outro</option>
+                                    <option>Prefiro não informar</option>
+                                </select>
+                                <span asp-validation-for="Input.Genero" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input id="Input_AceitaTermos" name="Input.AceitaTermos" type="checkbox" value="true" class="form-check-input" />
+                            <label asp-for="Input.AceitaTermos" class="form-check-label">Aceito os termos de uso e privacidade</label>
+                            <span asp-validation-for="Input.AceitaTermos" class="text-danger d-block"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button id="backToCredentials" type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2">
+                                Voltar
+                            </button>
+                            <button id="registerSubmit" type="submit" class="btn btn-bmc-medio rounded-pill px-4 py-2 shadow-sm">
+                                Criar conta
+                            </button>
+                        </div>
                     </div>
                 </form>
 
@@ -64,4 +150,28 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('continueToPersonalData').addEventListener('click', function () {
+            const form = document.getElementById('registerForm');
+            const credentialsStep = document.getElementById('credentialsStep');
+            const personalDataStep = document.getElementById('personalDataStep');
+
+            const credentialsAreValid = Array.from(
+                document.querySelectorAll('#credentialsStep input')
+            ).every(input => input.checkValidity());
+
+            if (!credentialsAreValid) {
+                form.querySelector('#credentialsStep input:invalid')?.reportValidity();
+                return;
+            }
+
+            credentialsStep.classList.add('d-none');
+            personalDataStep.classList.remove('d-none');
+        });
+
+        document.getElementById('backToCredentials').addEventListener('click', function () {
+            document.getElementById('personalDataStep').classList.add('d-none');
+            document.getElementById('credentialsStep').classList.remove('d-none');
+        });
+    </script>
 }

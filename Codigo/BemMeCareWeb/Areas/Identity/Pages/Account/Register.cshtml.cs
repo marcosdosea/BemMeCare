@@ -10,6 +10,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Threading;
 using System.Threading.Tasks;
+using Core;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Core.Identity.Data;
@@ -19,6 +20,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
+using Core.Service;
 
 namespace BemMeCareWeb.Areas.Identity.Pages.Account
 {
@@ -30,13 +32,15 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<UsuarioIdentity> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly IPessoaService _pessoaService;
 
         public RegisterModel(
             UserManager<UsuarioIdentity> userManager,
             IUserStore<UsuarioIdentity> userStore,
             SignInManager<UsuarioIdentity> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            IPessoaService pessoaService)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -44,6 +48,7 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _pessoaService = pessoaService;
         }
 
         /// <summary>
@@ -98,6 +103,40 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
+
+            [Required(ErrorMessage = "O nome é obrigatório.")]
+            [StringLength(45, MinimumLength = 3, ErrorMessage = "O nome deve ter entre 3 e 45 caracteres.")]
+            [Display(Name = "Nome")]
+            public string Nome { get; set; }
+
+            [Required(ErrorMessage = "O CPF é obrigatório.")]
+            [StringLength(11, MinimumLength = 11, ErrorMessage = "O CPF deve ter 11 caracteres.")]
+            [Display(Name = "CPF")]
+            public string Cpf { get; set; }
+
+            [Required(ErrorMessage = "O telefone é obrigatório.")]
+            [StringLength(15, MinimumLength = 10, ErrorMessage = "O telefone deve ter entre 10 e 15 caracteres.")]
+            [Display(Name = "Telefone")]
+            public string Telefone { get; set; }
+
+            [Required(ErrorMessage = "A data de nascimento é obrigatória.")]
+            [DataType(DataType.Date)]
+            [Display(Name = "Data de nascimento")]
+            public DateTime? DataDeNascimento { get; set; }
+
+            [Required(ErrorMessage = "A cor é obrigatória.")]
+            [Display(Name = "Cor")]
+            public string Cor { get; set; }
+
+            [Required(ErrorMessage = "A sexualidade é obrigatória.")]
+            [Display(Name = "Sexualidade")]
+            public string Sexualidade { get; set; }
+
+            [Required(ErrorMessage = "O gênero é obrigatório.")]
+            [Display(Name = "Gênero")]
+            public string Genero { get; set; }
+
+            public bool AceitaTermos { get; set; }
         }
 
 
@@ -111,6 +150,12 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+
+            if (!Input.AceitaTermos)
+            {
+                ModelState.AddModelError("Input.AceitaTermos", "É necessário aceitar os termos de uso e privacidade.");
+            }
+
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
@@ -122,6 +167,18 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
+
+                    _pessoaService.Create(new Pessoa
+                    {
+                        Nome = Input.Nome,
+                        Email = Input.Email,
+                        Cpf = Input.Cpf,
+                        Telefone = Input.Telefone,
+                        DataDeNascimento = Input.DataDeNascimento,
+                        Cor = Input.Cor,
+                        Sexualidade = Input.Sexualidade,
+                        Genero = Input.Genero
+                    });
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
