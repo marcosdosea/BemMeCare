@@ -152,8 +152,10 @@
     <script>
         const passwordInput = document.getElementById('Input_Password');
         const confirmPasswordInput = document.getElementById('Input_ConfirmPassword');
+        const emailInput = document.getElementById('Input_Email');
         const passwordError = document.querySelector('[data-valmsg-for="Input.Password"]');
         const confirmPasswordError = document.querySelector('[data-valmsg-for="Input.ConfirmPassword"]');
+        const emailError = document.querySelector('[data-valmsg-for="Input.Email"]');
 
         function validatePassword() {
             const password = passwordInput.value;
@@ -195,7 +197,22 @@
             confirmPasswordError.textContent = '';
         });
 
-        document.getElementById('continueToPersonalData').addEventListener('click', function () {
+        emailInput.addEventListener('input', function () {
+            emailInput.setCustomValidity('');
+            emailError.textContent = '';
+        });
+
+        async function verificarEmailDisponivel(email) {
+            const response = await fetch('?handler=EmailAvailability&email=' + encodeURIComponent(email));
+
+            if (!response.ok) {
+                throw new Error('Não foi possível verificar o e-mail.');
+            }
+
+            return !(await response.json()).exists;
+        }
+
+        document.getElementById('continueToPersonalData').addEventListener('click', async function () {
             const form = document.getElementById('registerForm');
             const credentialsStep = document.getElementById('credentialsStep');
             const personalDataStep = document.getElementById('personalDataStep');
@@ -211,6 +228,24 @@
 
             if (!credentialsAreValid) {
                 form.querySelector('#credentialsStep input:invalid')?.reportValidity();
+                return;
+            }
+
+            try {
+                const emailDisponivel = await verificarEmailDisponivel(emailInput.value);
+
+                if (!emailDisponivel) {
+                    const message = 'Este e-mail já está cadastrado.';
+                    emailInput.setCustomValidity(message);
+                    emailError.textContent = message;
+                    emailInput.reportValidity();
+                    return;
+                }
+            } catch (error) {
+                const message = error.message;
+                emailInput.setCustomValidity(message);
+                emailError.textContent = message;
+                emailInput.reportValidity();
                 return;
             }
 

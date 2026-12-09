@@ -146,6 +146,15 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         }
 
+        public async Task<IActionResult> OnGetEmailAvailabilityAsync(string email)
+        {
+            var exists = !string.IsNullOrWhiteSpace(email)
+                && (_pessoaService.ExistsByEmail(email)
+                    || await _userManager.FindByEmailAsync(email) != null);
+
+            return new JsonResult(new { exists });
+        }
+
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
@@ -158,7 +167,10 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                if (_pessoaService.ExistsByEmail(Input.Email))
+                var emailJaExiste = _pessoaService.ExistsByEmail(Input.Email)
+                    || await _userManager.FindByEmailAsync(Input.Email) != null;
+
+                if (emailJaExiste)
                 {
                     ModelState.AddModelError("Input.Email", "Este e-mail já está cadastrado.");
                 }
