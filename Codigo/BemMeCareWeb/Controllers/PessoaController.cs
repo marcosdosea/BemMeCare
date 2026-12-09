@@ -44,6 +44,8 @@ namespace BemMeCareWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(PessoaViewModel pessoaViewModel)
         {
+            AdicionarErrosDeDuplicidade(pessoaViewModel);
+
             if (ModelState.IsValid)
             {
                 var pessoa = pessoaViewModel.ToEntity();
@@ -66,12 +68,33 @@ namespace BemMeCareWeb.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(PessoaViewModel pessoaViewModel)
         {
+            AdicionarErrosDeDuplicidade(pessoaViewModel, pessoaViewModel.Id);
+
             if (ModelState.IsValid)
             {
                 var pessoa = pessoaViewModel.ToEntity();
                 pessoaService.Edit(pessoa);
+                return RedirectToAction(nameof(Index));
             }
-            return RedirectToAction(nameof(Index));
+            return View(pessoaViewModel);
+        }
+
+        private void AdicionarErrosDeDuplicidade(PessoaViewModel pessoaViewModel, uint? id = null)
+        {
+            if (pessoaViewModel.Email != null && pessoaService.ExistsByEmail(pessoaViewModel.Email, id))
+            {
+                ModelState.AddModelError(nameof(PessoaViewModel.Email), "Este e-mail já está cadastrado.");
+            }
+
+            if (pessoaViewModel.Cpf != null && pessoaService.ExistsByCpf(pessoaViewModel.Cpf, id))
+            {
+                ModelState.AddModelError(nameof(PessoaViewModel.Cpf), "Este CPF já está cadastrado.");
+            }
+
+            if (pessoaViewModel.Telefone != null && pessoaService.ExistsByTelefone(pessoaViewModel.Telefone, id))
+            {
+                ModelState.AddModelError(nameof(PessoaViewModel.Telefone), "Este telefone já está cadastrado.");
+            }
         }
 
         // GET: PessoaController/Delete/5

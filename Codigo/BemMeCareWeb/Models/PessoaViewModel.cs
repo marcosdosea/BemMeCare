@@ -23,7 +23,7 @@ public class PessoaViewModel
     [Display(Name = "Senha")]
     [Required(ErrorMessage = "A senha é obrigatória")]
     [DataType(DataType.Password)]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "A senha deve ter entre 6 e 100 caracteres")]
+    [StringLength(100, MinimumLength = 8, ErrorMessage = "A senha deve ter entre 8 e 100 caracteres")]
     public string? Senha { get; set; }
 
     [Display(Name = "CPF")]

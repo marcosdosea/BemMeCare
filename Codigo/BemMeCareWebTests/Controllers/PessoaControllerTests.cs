@@ -256,7 +256,7 @@ public class PessoaControllerTests
     }
 
     [TestMethod]
-    public void Edit_QuandoModeloInvalido_NaoDeveAtualizarPessoaERedirecionarParaIndex()
+    public void Edit_QuandoModeloInvalido_NaoDeveAtualizarPessoaERetornarView()
     {
         // Arrange
         var modelo = CriarModeloDePessoaExistente();
@@ -267,9 +267,8 @@ public class PessoaControllerTests
 
         // Assert
         Assert.AreEqual(1, controller.ModelState.ErrorCount);
-        var redirectToActionResult = Assert.IsInstanceOfType<RedirectToActionResult>(result);
-        Assert.IsNull(redirectToActionResult.ControllerName);
-        Assert.AreEqual("Index", redirectToActionResult.ActionName);
+        var viewResult = Assert.IsInstanceOfType<ViewResult>(result);
+        Assert.AreEqual(modelo, viewResult.ViewData.Model);
 
         mockService.Verify(
             service => service.Edit(It.IsAny<Pessoa>()), 
