@@ -1,4 +1,5 @@
-﻿using BemMeCareWeb.Mappers;
+﻿using Microsoft.AspNetCore.Authorization;
+using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
 using Microsoft.AspNetCore.Http;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Atendente,Profissional,Cliente")]
     public class AgendamentoController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema

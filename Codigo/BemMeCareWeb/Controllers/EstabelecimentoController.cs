@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class EstabelecimentoController : Controller
     {
         private readonly IEstabelecimentoService estabelecimentoService;
@@ -49,7 +51,7 @@ namespace BemMeCareWeb.Controllers
                 var pessoa = pessoaService.GetAll().FirstOrDefault();
                 if (pessoa == null)
                 {
-                    ModelState.AddModelError(string.Empty, "Não existe nenhuma Pessoa cadastrada no banco de dados para vincular provisoriamente ao estabelecimento. Cadastre pelo menos uma pessoa primeiro.");
+                    ModelState.AddModelError(string.Empty, "NÃ£o existe nenhuma Pessoa cadastrada no banco de dados para vincular provisoriamente ao estabelecimento. Cadastre pelo menos uma pessoa primeiro.");
                     return View(estabelecimentoViewModel);
                 }
 

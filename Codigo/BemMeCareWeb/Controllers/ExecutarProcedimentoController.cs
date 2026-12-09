@@ -1,4 +1,5 @@
-﻿using BemMeCareWeb.Mappers;
+﻿using Microsoft.AspNetCore.Authorization;
+using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core;
 using Core.Service;
@@ -7,6 +8,7 @@ using Core.DTO;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Profissional")]
     public class ExecutarProcedimentoController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema
