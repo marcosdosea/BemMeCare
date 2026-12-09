@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 #nullable disable
 
@@ -198,6 +198,10 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
                 {
                     _logger.LogInformation("User created a new account with password.");
 
+                    await _userManager.AddToRoleAsync(user, "Cliente");
+
+                    var userId = await _userManager.GetUserIdAsync(user);
+
                     _pessoaService.Create(new Pessoa
                     {
                         Nome = Input.Nome,
@@ -207,10 +211,10 @@ namespace BemMeCareWeb.Areas.Identity.Pages.Account
                         DataDeNascimento = Input.DataDeNascimento,
                         Cor = Input.Cor,
                         Sexualidade = Input.Sexualidade,
-                        Genero = Input.Genero
+                        Genero = Input.Genero,
+                        IdIdentity = userId
                     });
 
-                    var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
                     var callbackUrl = Url.Page(
