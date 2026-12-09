@@ -1,4 +1,5 @@
-﻿using BemMeCareWeb.Models;
+﻿using Microsoft.AspNetCore.Authorization;
+using BemMeCareWeb.Models;
 using Core;
 using Core.DTO;
 using Core.Service;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class DashboardController : Controller
     {
         public const string MensagemSemDados = "Não foram encontrados dados correspondentes aos filtros aplicados";

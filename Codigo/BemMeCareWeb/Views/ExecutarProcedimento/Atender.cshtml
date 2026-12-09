@@ -1,0 +1,77 @@
+﻿@model BemMeCareWeb.Models.ExecutarProcedimentoViewModel
+
+<h1>Atendimento</h1>
+
+@if (TempData["SuccessMessage"] is string mensagemSucesso)
+{
+    <p><strong>@mensagemSucesso</strong></p>
+}
+@if (TempData["ErrorMessage"] is string mensagemErro)
+{
+    <p><strong>@mensagemErro</strong></p>
+}
+
+<p>Agendamento nº: @Model.IdAgendamento</p>
+<p>Cliente: @Model.NomeCliente</p>
+<p>Serviços: @Model.NomesServicos</p>
+<p>Data/hora: @Model.DataHoraAtendimento.ToString("dd/MM/yyyy HH:mm")</p>
+
+<h2>Histórico de atendimentos</h2>
+@if (Model.Historico.Count == 0)
+{
+    <p>Nenhum atendimento anterior.</p>
+}
+else
+{
+    <table border="1">
+        <tr>
+            <th>Data</th>
+            <th>Serviços</th>
+            <th>Anotação</th>
+        </tr>
+        @foreach (var item in Model.Historico)
+        {
+            <tr>
+                <td>@item.Data.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@item.Servicos</td>
+                <td>@item.Anotacao</td>
+            </tr>
+        }
+    </table>
+}
+
+<h2>Anamnese</h2>
+@if (Model.Anamneses.Count == 0)
+{
+    <p>Nenhum serviço deste atendimento exige anamnese.</p>
+}
+else
+{
+    <ul>
+        @foreach (var anamnese in Model.Anamneses)
+        {
+            <li><a href="@anamnese.Link" target="_blank">@anamnese.NomeServico</a></li>
+        }
+    </ul>
+}
+
+<h2>Registrar anotação</h2>
+<form asp-action="Registrar" method="post">
+    <div asp-validation-summary="All"></div>
+    <input type="hidden" asp-for="IdAgendamento" />
+    <label asp-for="Anotacao"></label><br />
+    <textarea asp-for="Anotacao" rows="3" cols="50"></textarea><br />
+    <span asp-validation-for="Anotacao"></span><br />
+    <button type="submit">Registrar</button>
+</form>
+
+<h2>Finalizar</h2>
+<form asp-action="Finalizar" asp-route-id="@Model.IdAgendamento" method="post">
+    <button type="submit">Finalizar atendimento</button>
+</form>
+
+<p>
+    <a asp-controller="AgendamentoDeClientes" asp-action="Index"
+       asp-route-data="@Model.DataHoraAtendimento.ToString("yyyy-MM-dd")"
+       asp-route-visualizacao="dia">Voltar para a agenda</a>
+</p>

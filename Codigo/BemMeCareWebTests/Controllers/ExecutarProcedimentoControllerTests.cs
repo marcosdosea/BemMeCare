@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
+using Core.DTO;
 
 namespace BemMeCareWebTests.Controllers;
 
@@ -36,7 +37,7 @@ public class ExecutarProcedimentoControllerTests
             .Returns((Agendamento?)null);
         agendamentoServiceMock
             .Setup(service => service.GetHistoricoCliente(idAgendamento, idEstabelecimentoEsperado))
-            .Returns([]);
+            .Returns(CriarExecutarProcedimentoDTO());
         profissionalServiceMock
             .Setup(service => service.GetServicoProfissional(idProfissional, idEstabelecimentoEsperado))
             .Returns([]);
@@ -73,17 +74,21 @@ public class ExecutarProcedimentoControllerTests
     [TestMethod]
     public void Atender_QuandoExisteHistorico_DeveExibirUmaLinhaPorAtendimento()
     {
-        var atendimentoRecente = CriarAgendamento("O cliente gostou do corte.");
-        atendimentoRecente.Id = 6;
-        atendimentoRecente.StatusAgendamento = "CO";
-        atendimentoRecente.DataHoraAtendimento = new DateTime(2026, 11, 5, 10, 0, 0);
-        var atendimentoAntigo = CriarAgendamento("Prefere pouco volume na barba.");
-        atendimentoAntigo.Id = 5;
-        atendimentoAntigo.StatusAgendamento = "CO";
-        atendimentoAntigo.DataHoraAtendimento = new DateTime(2026, 10, 8, 14, 0, 0);
         agendamentoServiceMock
             .Setup(service => service.GetHistoricoCliente(idAgendamento, idEstabelecimentoEsperado))
-            .Returns([atendimentoRecente, atendimentoAntigo]);
+            .Returns(CriarExecutarProcedimentoDTO(
+                new HistoricoAtendimentoDTO
+                {
+                    Data = new DateTime(2026, 11, 5, 10, 0, 0),
+                    Servicos = "Corte, Barba",
+                    Anotacao = "O cliente gostou do corte."
+                },
+                new HistoricoAtendimentoDTO
+                {
+                    Data = new DateTime(2026, 10, 8, 14, 0, 0),
+                    Servicos = "Barba",
+                    Anotacao = "Prefere pouco volume na barba."
+                }));
 
         var viewModel = Assert.IsInstanceOfType<ExecutarProcedimentoViewModel>(
             Assert.IsInstanceOfType<ViewResult>(controller.Atender(idAgendamento)).Model);
@@ -236,6 +241,22 @@ public class ExecutarProcedimentoControllerTests
         agendamentoServiceMock.Verify(
             service => service.ConcluirAgendamento(It.IsAny<uint>(), It.IsAny<uint>()),
             Times.Never);
+    }
+
+    private static ExecutarProcedimentoDTO CriarExecutarProcedimentoDTO(
+    params HistoricoAtendimentoDTO[] historico)
+    {
+        return new ExecutarProcedimentoDTO
+        {
+            IdAgendamento = idAgendamento,
+            IdProfissional = idProfissional,
+            IdsServicos = [1, 2],
+            NomeCliente = "Fulaninho da Costa",
+            NomesServicos = "Corte, Barba",
+            DataHoraAtendimento = new DateTime(2026, 12, 10, 9, 0, 0),
+            Observacoes = "Prefere máquina 2",
+            Historico = historico
+        };
     }
 
     private static Agendamento CriarAgendamento(string? observacoes = null)

@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Models;
 using Core.Service;
 using BemMeCareWeb.Mappers;
@@ -5,9 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class CategoriaController : Controller
     {
-        // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema
+        // ID provisÃ³rio que depois serÃ¡ obtido automaticamente pelo usuÃ¡rio logado no sistema
         private const uint idEstabelecimentoProvisorio = 1;
         private readonly ICategoriaService categoriaService;
 
