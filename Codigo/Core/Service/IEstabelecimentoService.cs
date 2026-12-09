@@ -1,4 +1,4 @@
-﻿namespace Core.Service;
+namespace Core.Service;
 
 public interface IEstabelecimentoService
 {
@@ -9,5 +9,8 @@ public interface IEstabelecimentoService
     IEnumerable<Estabelecimento> GetAll();
     IEnumerable<Estabelecimento> GetByNome(string nome);
     IEnumerable<Estabelecimento> GetByPessoa(uint idPessoa);
+    IEnumerable<Estabelecimento> GetByPreferencia(uint idCliente);
+    void CreatePreferencia(uint idCliente, uint idEstabelecimento);
+    void DeletePreferencia(uint idCliente, uint idEstabelecimento);
 
 }
