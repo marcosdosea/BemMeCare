@@ -322,3 +322,13 @@ button.bmc-campo:hover:not(:disabled) {
   padding-left: 0;
   margin-bottom: 0;
 }
+
+.preferencia-card-ativo {
+  border-left: 4px solid #9e223d !important;
+}
+
+.btn-bemmecare-cancelar {
+  border-color: #e5cfd3;
+  color: #6b1d2f;
+  background-color: #ffffff;
+}
