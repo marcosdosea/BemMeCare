@@ -4,12 +4,13 @@ using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize(Roles = "Administrador,Atendente")]
+    [Authorize(Roles = "Administrador,Atendente,Profissional")]
     public class AgendamentoDeClientesController : Controller
     {
         private const uint IdEstabelecimentoProvisorio = 1;
