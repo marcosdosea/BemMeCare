@@ -304,3 +304,21 @@ button.bmc-campo:hover:not(:disabled) {
   border-color: #841b32;
   color: #ffffff;
 }
+
+.preferencia-avatar-lg {
+  width: 120px;
+  height: 120px;
+  background-color: #fff6f0;
+  border: 1px solid #f0dcd5;
+}
+
+.preferencia-divisor {
+  border-color: #f0dcd5;
+  opacity: 1;
+}
+
+.preferencia-validation-summary ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
