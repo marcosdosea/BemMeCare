@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +68,22 @@ namespace Service
         public IEnumerable<Estabelecimento> GetByPessoa(uint idPessoa)
         {
             return context.Estabelecimentos.Where(e => e.IdPessoa == idPessoa).AsNoTracking();
+        }
+
+        public IEnumerable<Estabelecimento> GetByPreferencia(uint idCliente)
+        {
+            // Sem impementação. Apenas para buildar o programa
+            return Enumerable.Empty<Estabelecimento>();
+        }
+
+        public void CreatePreferencia(uint idCliente, uint idEstabelecimento)
+        {
+            // Sem impementação. Apenas para buildar o programa
+        }
+
+        public void DeletePreferencia(uint idCliente, uint idEstabelecimento)
+        {
+            // Sem impementação. Apenas para buildar o programa
         }
     }
 }
