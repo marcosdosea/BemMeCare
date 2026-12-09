@@ -98,7 +98,6 @@
 
                                     @if (agendamento.StatusAgendamento is not "CA" and not "CO")
                                     {
-                                        <a asp-controller="ExecutarProcedimento" asp-action="Atender" asp-route-id="@agendamento.Id">Atender</a>
                                         <form asp-action="Cancel" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@agendamento.Id" />
                                             <input type="hidden" name="data" value="@dataReferencia" />
@@ -116,6 +115,12 @@
                                             <input type="hidden" name="idProfissional" value="@Model.IdProfissional" />
                                             <button type="submit" class="btn btn-sm btn-outline-primary">Confirmar sinal</button>
                                         </form>
+                                    }
+                                    @if (agendamento.StatusAgendamento is "PE" or "SP")
+                                    {
+                                        <a asp-controller="ExecutarProcedimento" asp-action="Atender"
+                                           asp-route-id="@agendamento.Id"
+                                           class="btn btn-sm btn-outline-success">Atender</a>
                                     }
                                 </div>
                             </article>
