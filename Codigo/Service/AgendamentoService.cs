@@ -205,6 +205,19 @@ namespace Service
                 return [];
             }
 
+            var duracaoIntervaloTempo = context.Profissionals
+                .AsNoTracking()
+                .Where(p => p.IdPessoa == selecao.IdProfissional && p.IdEstabelecimento == idEstabelecimento)
+                .Select(p => p.DuracaoIntervaloTempo)
+                .FirstOrDefault();
+
+            if (duracaoIntervaloTempo == 0)
+            {
+                return [];
+            }
+
+            var passo = TimeSpan.FromMinutes(duracaoIntervaloTempo);
+
             var inicioDoDia = data.ToDateTime(TimeOnly.MinValue);
             var fimDoDia = inicioDoDia.AddDays(1);
 
@@ -243,7 +256,7 @@ namespace Service
                         inicio = limiteMinimo.Value;
                     }
 
-                    for (var t = inicio; t + duracao <= livreFim; t += duracao)
+                    for (var t = inicio; t + duracao <= livreFim; t += passo)
                     {
                         horarios.Add(TimeOnly.FromDateTime(t));
                     }
