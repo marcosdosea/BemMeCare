@@ -34,20 +34,37 @@ public class ResponderAnamneseServiceTests
         contexto.Servicos.AddRange(
             CriarServico(10, "Corte"),
             CriarServico(11, "Escova"),
-            CriarServico(12, "Coloração"));
+            CriarServico(12, "Coloração"),
+            CriarServico(13, "Massagem"));
         contexto.Servicoprofissionals.AddRange(
             CriarServicoProfissional(10, 1, "https://forms.gle/corte"),
             CriarServicoProfissional(10, 1, "https://forms.gle/outro-profissional", idProfissional: 2),
             CriarServicoProfissional(10, 1, "https://forms.gle/outro-estabelecimento", idEstabelecimento: 2),
             CriarServicoProfissional(11, 0, "https://forms.gle/escova"),
-            CriarServicoProfissional(12, 1, "  "));
+            CriarServicoProfissional(12, 1, "  "),
+            CriarServicoProfissional(13, 1, "https://forms.gle/massagem"));
+        var agendamentoComUmFormulario = CriarAgendamento(106, 5, 10);
+        agendamentoComUmFormulario.Agendamentoservicos.Add(new Agendamentoservico
+        {
+            IdAgendamento = 106,
+            IdServico = 11
+        });
+        var agendamentoComDoisFormularios = CriarAgendamento(107, 5, 10);
+        agendamentoComDoisFormularios.Agendamentoservicos.Add(new Agendamentoservico
+        {
+            IdAgendamento = 107,
+            IdServico = 13
+        });
         contexto.Agendamentos.AddRange(
             CriarAgendamento(100, 5, 10),
             CriarAgendamento(101, 5, 11),
             CriarAgendamento(102, 5, 12),
             CriarAgendamento(103, 6, 10),
             CriarAgendamento(104, 5, 10, idProfissional: 3),
-            CriarAgendamento(105, 5, 10, idEstabelecimento: 3));
+            CriarAgendamento(105, 5, 10, idEstabelecimento: 3),
+            agendamentoComUmFormulario,
+            agendamentoComDoisFormularios,
+            CriarAgendamento(108, 5, 10, statusAgendamento: "CA"));
         contexto.SaveChanges();
 
         responderAnamneseService = new ResponderAnamneseService(contexto);
@@ -62,9 +79,9 @@ public class ResponderAnamneseServiceTests
     [TestMethod]
     public void GetByAgendamento_QuandoFormularioEstaConfigurado_DeveRetornarFormularioDoServicoAgendado()
     {
-        var formulario = responderAnamneseService.GetByAgendamento(100, 5, 1);
+        var formularios = responderAnamneseService.GetByAgendamento(100, 5, 1).ToList();
 
-        Assert.IsNotNull(formulario);
+        var formulario = formularios.Single();
         Assert.AreEqual(10u, formulario.IdServico);
         Assert.AreEqual("Corte", formulario.NomeServico);
         Assert.AreEqual("Pessoa 1", formulario.NomeProfissional);
@@ -72,59 +89,91 @@ public class ResponderAnamneseServiceTests
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoServicoNaoExigeAnamnese_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoServicoNaoExigeAnamnese_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(101, 5, 1);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoUrlNaoEstaPreenchido_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoUrlNaoEstaPreenchido_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(102, 5, 1);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoAgendamentoNaoExiste_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoAgendamentoNaoExiste_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(999, 5, 1);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoAgendamentoPertenceAOutroCliente_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoAgendamentoPertenceAOutroCliente_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(100, 6, 1);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoEstabelecimentoNaoCorresponde_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoEstabelecimentoNaoCorresponde_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(100, 5, 2);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoProfissionalNaoPossuiServicoVinculado_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoProfissionalNaoPossuiServicoVinculado_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(104, 5, 1);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
     }
 
     [TestMethod]
-    public void GetByAgendamento_QuandoEstabelecimentoDoAgendamentoNaoPossuiServicoVinculado_DeveRetornarNulo()
+    public void GetByAgendamento_QuandoEstabelecimentoDoAgendamentoNaoPossuiServicoVinculado_DeveRetornarColecaoVazia()
     {
         var formulario = responderAnamneseService.GetByAgendamento(105, 5, 3);
 
-        Assert.IsNull(formulario);
+        Assert.AreEqual(0, formulario.Count());
+    }
+
+    [TestMethod]
+    public void GetByAgendamento_QuandoUmDeVariosServicosExigeAnamnese_DeveRetornarSomenteEsseFormulario()
+    {
+        var formularios = responderAnamneseService.GetByAgendamento(106, 5, 1).ToList();
+
+        var formulario = formularios.Single();
+        Assert.AreEqual(10u, formulario.IdServico);
+        Assert.AreEqual("https://forms.gle/corte", formulario.UrlFormulario);
+    }
+
+    [TestMethod]
+    public void GetByAgendamento_QuandoVariosServicosExigemAnamnese_DeveRetornarTodosOsFormularios()
+    {
+        var formularios = responderAnamneseService.GetByAgendamento(107, 5, 1)
+            .OrderBy(item => item.IdServico)
+            .ToList();
+
+        Assert.AreEqual(2, formularios.Count);
+        Assert.AreEqual(10u, formularios[0].IdServico);
+        Assert.AreEqual("https://forms.gle/corte", formularios[0].UrlFormulario);
+        Assert.AreEqual(13u, formularios[1].IdServico);
+        Assert.AreEqual("https://forms.gle/massagem", formularios[1].UrlFormulario);
+    }
+
+    [TestMethod]
+    public void GetByAgendamento_QuandoAgendamentoEstaCancelado_DeveRetornarColecaoVazia()
+    {
+        var formularios = responderAnamneseService.GetByAgendamento(108, 5, 1);
+
+        Assert.AreEqual(0, formularios.Count());
     }
 
     private static Agendamento CriarAgendamento(
@@ -132,7 +181,8 @@ public class ResponderAnamneseServiceTests
         uint idPessoaCliente,
         uint idServico,
         uint idProfissional = 1,
-        uint idEstabelecimento = 1)
+        uint idEstabelecimento = 1,
+        string statusAgendamento = "PE")
     {
         var agendamento = new Agendamento
         {
@@ -143,7 +193,7 @@ public class ResponderAnamneseServiceTests
             IdPessoaMarcou = 1,
             IdProfissional = idProfissional,
             IdEstabelecimento = idEstabelecimento,
-            StatusAgendamento = "PE",
+            StatusAgendamento = statusAgendamento,
             StatusPagamento = "MA"
         };
 

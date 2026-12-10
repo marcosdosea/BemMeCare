@@ -7,6 +7,8 @@ namespace Service;
 
 public class ResponderAnamneseService : IResponderAnamneseService
 {
+    private const string StatusAgendamentoCancelado = "CA";
+
     private readonly BemMeCareContext context;
 
     public ResponderAnamneseService(BemMeCareContext context)
@@ -14,7 +16,7 @@ public class ResponderAnamneseService : IResponderAnamneseService
         this.context = context;
     }
 
-    public AnamneseServicoDTO? GetByAgendamento(
+    public IEnumerable<AnamneseServicoDTO> GetByAgendamento(
         uint idAgendamento,
         uint idPessoaCliente,
         uint idEstabelecimento)
@@ -27,40 +29,40 @@ public class ResponderAnamneseService : IResponderAnamneseService
             .FirstOrDefault(item =>
                 item.Id == idAgendamento &&
                 item.IdPessoaCliente == idPessoaCliente &&
-                item.IdEstabelecimento == idEstabelecimento);
+                item.IdEstabelecimento == idEstabelecimento &&
+                item.StatusAgendamento != StatusAgendamentoCancelado);
 
         if (agendamento == null)
         {
-            return null;
+            return [];
         }
 
-        var agendamentoServico = agendamento.Agendamentoservicos.SingleOrDefault();
-        if (agendamentoServico == null)
+        var idsServicos = agendamento.Agendamentoservicos
+            .Select(item => item.IdServico)
+            .ToList();
+
+        if (idsServicos.Count == 0)
         {
-            return null;
+            return [];
         }
 
-        var servicoProfissional = context.Servicoprofissionals
+        return context.Servicoprofissionals
             .AsNoTracking()
             .Include(item => item.IdServicoNavigation)
-            .FirstOrDefault(item =>
+            .Where(item =>
                 item.IdProfissional == agendamento.IdProfissional &&
                 item.IdEstabelecimento == agendamento.IdEstabelecimento &&
-                item.IdServico == agendamentoServico.IdServico &&
-                item.ExigeAnamnese == 1);
-
-        if (servicoProfissional == null ||
-            string.IsNullOrWhiteSpace(servicoProfissional.FormAnamnese))
-        {
-            return null;
-        }
-
-        return new AnamneseServicoDTO
-        {
-            IdServico = servicoProfissional.IdServico,
-            NomeServico = servicoProfissional.IdServicoNavigation.Nome,
-            NomeProfissional = agendamento.Profissional.IdPessoaNavigation.Nome,
-            UrlFormulario = servicoProfissional.FormAnamnese
-        };
+                idsServicos.Contains(item.IdServico) &&
+                item.ExigeAnamnese == 1)
+            .ToList()
+            .Where(item => !string.IsNullOrWhiteSpace(item.FormAnamnese))
+            .Select(item => new AnamneseServicoDTO
+            {
+                IdServico = item.IdServico,
+                NomeServico = item.IdServicoNavigation.Nome,
+                NomeProfissional = agendamento.Profissional.IdPessoaNavigation.Nome,
+                UrlFormulario = item.FormAnamnese
+            })
+            .ToList();
     }
 }
