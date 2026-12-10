@@ -176,6 +176,31 @@ public class ResponderAnamneseServiceTests
         Assert.AreEqual(0, formularios.Count());
     }
 
+    [TestMethod]
+    public void GetIdsAgendamentosComAnamnese_QuandoHaVariasConfiguracoes_DeveRetornarSomenteAgendamentosElegiveis()
+    {
+        var ids = responderAnamneseService.GetIdsAgendamentosComAnamnese(
+                [100, 102, 107, 108],
+                5,
+                1)
+            .Order()
+            .ToList();
+
+        CollectionAssert.AreEqual(new uint[] { 100, 107 }, ids);
+    }
+
+    [TestMethod]
+    public void GetIdsAgendamentosComAnamnese_QuandoClienteOuEstabelecimentoNaoCorresponde_DeveIgnorarAgendamento()
+    {
+        var ids = responderAnamneseService.GetIdsAgendamentosComAnamnese(
+                [100, 103, 105],
+                5,
+                1)
+            .ToList();
+
+        CollectionAssert.AreEqual(new uint[] { 100 }, ids);
+    }
+
     private static Agendamento CriarAgendamento(
         uint id,
         uint idPessoaCliente,

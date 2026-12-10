@@ -64,4 +64,59 @@ public class ResponderAnamneseService : IResponderAnamneseService
             })
             .ToList();
     }
+
+    public IEnumerable<uint> GetIdsAgendamentosComAnamnese(
+        IEnumerable<uint> idsAgendamentos,
+        uint idPessoaCliente,
+        uint idEstabelecimento)
+    {
+        var ids = idsAgendamentos.Distinct().ToArray();
+        if (ids.Length == 0)
+        {
+            return [];
+        }
+
+        var configuracoes = context.Agendamentos
+            .AsNoTracking()
+            .Where(item =>
+                ids.Contains(item.Id) &&
+                item.IdPessoaCliente == idPessoaCliente &&
+                item.IdEstabelecimento == idEstabelecimento &&
+                item.StatusAgendamento != StatusAgendamentoCancelado)
+            .SelectMany(item => item.Agendamentoservicos.Select(agendamentoServico => new
+            {
+                item.Id,
+                item.IdProfissional,
+                item.IdEstabelecimento,
+                agendamentoServico.IdServico
+            }))
+            .Join(
+                context.Servicoprofissionals
+                    .AsNoTracking()
+                    .Where(item => item.ExigeAnamnese == 1),
+                agendamentoServico => new
+                {
+                    agendamentoServico.IdProfissional,
+                    agendamentoServico.IdEstabelecimento,
+                    agendamentoServico.IdServico
+                },
+                servicoProfissional => new
+                {
+                    servicoProfissional.IdProfissional,
+                    servicoProfissional.IdEstabelecimento,
+                    servicoProfissional.IdServico
+                },
+                (agendamentoServico, servicoProfissional) => new
+                {
+                    agendamentoServico.Id,
+                    servicoProfissional.FormAnamnese
+                })
+            .ToList();
+
+        return configuracoes
+            .Where(item => !string.IsNullOrWhiteSpace(item.FormAnamnese))
+            .Select(item => item.Id)
+            .Distinct()
+            .ToList();
+    }
 }

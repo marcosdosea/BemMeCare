@@ -142,6 +142,7 @@ namespace Service
                 .Where(a => a.IdPessoaCliente == idPessoa && a.IdEstabelecimento == idEstabelecimento)
                 .Select(a => new AgendamentoPreferenciaDTO
                 {
+                    IdAgendamento = a.Id,
                     NomeProfissional = a.Profissional.IdPessoaNavigation.Nome,
                     HorarioAtendimento = a.DataHoraAtendimento,
                     PrecoTotal = a.PrecoFinal,
