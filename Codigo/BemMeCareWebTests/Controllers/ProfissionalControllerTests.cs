@@ -1,9 +1,16 @@
 ﻿using BemMeCareWeb.Controllers;
 using BemMeCareWeb.Models;
 using Core;
+using Core.Identity.Data;
 using Core.Service;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
+using System.Security.Claims;
 
 namespace BemMeCareWebTests.Controllers;
 
@@ -11,12 +18,63 @@ namespace BemMeCareWebTests.Controllers;
 public class ProfissionalControllerTests
 {
     private Mock<IProfissionalService> profissionalServiceMock = null!;
+    private Mock<IPessoaService> pessoaServiceMock = null!;
+    private Mock<UserManager<UsuarioIdentity>> userManagerMock = null!;
+    private Mock<SignInManager<UsuarioIdentity>> signInManagerMock = null!;
     private ProfissionalController controller = null!;
 
     [TestInitialize]
     public void Inicializar()
     {
         profissionalServiceMock = new Mock<IProfissionalService>();
+        pessoaServiceMock = new Mock<IPessoaService>();
+        pessoaServiceMock
+            .Setup(service => service.Get(It.IsAny<uint>()))
+            .Returns((uint id) => new Pessoa
+            {
+                Id = id,
+                IdIdentity = "identity-user",
+                Cpf = "12345678901"
+            });
+
+        var userStore = new Mock<IUserStore<UsuarioIdentity>>();
+        userManagerMock = new Mock<UserManager<UsuarioIdentity>>(
+            userStore.Object,
+            Options.Create(new IdentityOptions()),
+            Mock.Of<IPasswordHasher<UsuarioIdentity>>(),
+            Array.Empty<IUserValidator<UsuarioIdentity>>(),
+            Array.Empty<IPasswordValidator<UsuarioIdentity>>(),
+            Mock.Of<ILookupNormalizer>(),
+            new IdentityErrorDescriber(),
+            Mock.Of<IServiceProvider>(),
+            Mock.Of<ILogger<UserManager<UsuarioIdentity>>>());
+
+        var usuario = new UsuarioIdentity { Id = "identity-user" };
+        userManagerMock
+            .Setup(manager => manager.FindByIdAsync(usuario.Id))
+            .ReturnsAsync(usuario);
+        userManagerMock
+            .Setup(manager => manager.IsInRoleAsync(usuario, It.IsAny<string>()))
+            .ReturnsAsync(false);
+        userManagerMock
+            .Setup(manager => manager.AddToRoleAsync(usuario, It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        userManagerMock
+            .Setup(manager => manager.RemoveFromRoleAsync(usuario, It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Success);
+        userManagerMock
+            .Setup(manager => manager.GetUserId(It.IsAny<ClaimsPrincipal>()))
+            .Returns("different-user");
+
+        signInManagerMock = new Mock<SignInManager<UsuarioIdentity>>(
+            userManagerMock.Object,
+            Mock.Of<IHttpContextAccessor>(),
+            Mock.Of<IUserClaimsPrincipalFactory<UsuarioIdentity>>(),
+            Options.Create(new IdentityOptions()),
+            Mock.Of<ILogger<SignInManager<UsuarioIdentity>>>(),
+            Mock.Of<IAuthenticationSchemeProvider>(),
+            Mock.Of<IUserConfirmation<UsuarioIdentity>>());
+
         profissionalServiceMock
             .Setup(service => service.GetAll())
             .Returns(ObterProfissionaisDeTeste());
@@ -30,7 +88,9 @@ public class ProfissionalControllerTests
             profissionalServiceMock.Object,
             new Mock<ICategoriaService>().Object,
             new Mock<IServicoService>().Object,
-            new Mock<IPessoaService>().Object);
+            pessoaServiceMock.Object,
+            userManagerMock.Object,
+            signInManagerMock.Object);
     }
 
     [TestMethod]
@@ -188,6 +248,9 @@ public class ProfissionalControllerTests
         profissionalServiceMock.Verify(
             service => service.Create(It.IsAny<Profissional>()),
             Times.Once);
+        userManagerMock.Verify(
+            manager => manager.AddToRoleAsync(It.IsAny<UsuarioIdentity>(), "Profissional"),
+            Times.Once);
     }
 
     [TestMethod]
@@ -287,6 +350,33 @@ public class ProfissionalControllerTests
         profissionalServiceMock.Verify(
             service => service.Edit(It.IsAny<Profissional>()),
             Times.Once);
+        userManagerMock.Verify(
+            manager => manager.AddToRoleAsync(It.IsAny<UsuarioIdentity>(), "Profissional"),
+            Times.Once);
+    }
+
+    [TestMethod]
+    public void Edit_QuandoMudaDeProfissionalParaAtendente_DeveTrocarRoleIdentity()
+    {
+        // Arrange
+        var modelo = CriarModeloDeProfissionalExistente();
+        modelo.EProfissional = 0;
+        modelo.EAtendente = 1;
+        userManagerMock
+            .Setup(manager => manager.IsInRoleAsync(It.IsAny<UsuarioIdentity>(), "Profissional"))
+            .ReturnsAsync(true);
+
+        // Act
+        var resultado = controller.Edit(modelo);
+
+        // Assert
+        VerificarRedirecionamentoParaIndex(resultado);
+        userManagerMock.Verify(
+            manager => manager.RemoveFromRoleAsync(It.IsAny<UsuarioIdentity>(), "Profissional"),
+            Times.Once);
+        userManagerMock.Verify(
+            manager => manager.AddToRoleAsync(It.IsAny<UsuarioIdentity>(), "Atendente"),
+            Times.Once);
     }
 
     [TestMethod]
@@ -359,6 +449,7 @@ public class ProfissionalControllerTests
     {
         // Arrange
         var modelo = CriarModeloDeProfissionalExistente();
+        modelo.Cpf = "12345678901";
 
         // Act
         var resultado = controller.Delete(modelo);

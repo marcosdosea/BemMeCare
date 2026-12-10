@@ -2,7 +2,9 @@
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core;
+using Core.Identity.Data;
 using Core.Service;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -18,17 +20,23 @@ namespace BemMeCareWeb.Controllers
         private readonly ICategoriaService categoriaService;
         private readonly IServicoService servicoService;
         private readonly IPessoaService pessoaService;
+        private readonly UserManager<UsuarioIdentity> userManager;
+        private readonly SignInManager<UsuarioIdentity> signInManager;
 
         public ProfissionalController(
             IProfissionalService profissionalService,
             ICategoriaService categoriaService,
             IServicoService servicoService,
-            IPessoaService pessoaService)
+            IPessoaService pessoaService,
+            UserManager<UsuarioIdentity> userManager,
+            SignInManager<UsuarioIdentity> signInManager)
         {
             this.profissionalService = profissionalService;
             this.categoriaService = categoriaService;
             this.servicoService = servicoService;
             this.pessoaService = pessoaService;
+            this.userManager = userManager;
+            this.signInManager = signInManager;
         }
 
         // GET: ProfissionalController
@@ -108,6 +116,7 @@ namespace BemMeCareWeb.Controllers
 
                 var profissional = profissionalViewModel.ToEntity();
                 profissionalService.Create(profissional);
+                AtualizarRoleDaPessoa(profissional);
             }
             return RedirectToAction(nameof(Index));
         }
@@ -142,6 +151,7 @@ namespace BemMeCareWeb.Controllers
                 profissionalViewModel.IdEstabelecimento = idEstabelecimentoProvisorio;
                 var profissional = profissionalViewModel.ToEntity();
                 profissionalService.Edit(profissional);
+                AtualizarRoleDaPessoa(profissional);
             }
             return RedirectToAction(nameof(Index));
         }
@@ -202,6 +212,68 @@ namespace BemMeCareWeb.Controllers
             var cpfSomenteNumeros = new string(cpf.Where(char.IsDigit).ToArray());
             return pessoaService.GetAll()
                 .FirstOrDefault(pessoa => new string(pessoa.Cpf.Where(char.IsDigit).ToArray()) == cpfSomenteNumeros);
+        }
+
+        private void AtualizarRoleDaPessoa(Profissional profissional)
+        {
+            var roleAtual = profissional.EProfissional == 1
+                ? "Profissional"
+                : profissional.EAtendente == 1
+                    ? "Atendente"
+                    : null;
+
+            if (roleAtual == null)
+            {
+                return;
+            }
+
+            var pessoa = pessoaService.Get(profissional.IdPessoa);
+            if (string.IsNullOrWhiteSpace(pessoa?.IdIdentity))
+            {
+                throw new InvalidOperationException(
+                    $"A Pessoa {profissional.IdPessoa} não possui uma conta Identity vinculada.");
+            }
+
+            var usuario = userManager.FindByIdAsync(pessoa.IdIdentity).GetAwaiter().GetResult();
+            if (usuario == null)
+            {
+                throw new InvalidOperationException(
+                    $"Não foi encontrada a conta Identity vinculada à Pessoa {profissional.IdPessoa}.");
+            }
+
+            var roleAnterior = roleAtual == "Profissional" ? "Atendente" : "Profissional";
+            var alterouRoles = false;
+
+            if (userManager.IsInRoleAsync(usuario, roleAnterior).GetAwaiter().GetResult())
+            {
+                var resultadoRemocao = userManager.RemoveFromRoleAsync(usuario, roleAnterior).GetAwaiter().GetResult();
+                if (!resultadoRemocao.Succeeded)
+                {
+                    var erros = string.Join("; ", resultadoRemocao.Errors.Select(erro => erro.Description));
+                    throw new InvalidOperationException(
+                        $"Não foi possível remover a role {roleAnterior}: {erros}");
+                }
+
+                alterouRoles = true;
+            }
+
+            if (!userManager.IsInRoleAsync(usuario, roleAtual).GetAwaiter().GetResult())
+            {
+                var resultadoAdicao = userManager.AddToRoleAsync(usuario, roleAtual).GetAwaiter().GetResult();
+                if (!resultadoAdicao.Succeeded)
+                {
+                    var erros = string.Join("; ", resultadoAdicao.Errors.Select(erro => erro.Description));
+                    throw new InvalidOperationException(
+                        $"Não foi possível adicionar a role {roleAtual}: {erros}");
+                }
+
+                alterouRoles = true;
+            }
+
+            if (alterouRoles && userManager.GetUserId(User) == usuario.Id)
+            {
+                signInManager.RefreshSignInAsync(usuario).GetAwaiter().GetResult();
+            }
         }
     }
 }
