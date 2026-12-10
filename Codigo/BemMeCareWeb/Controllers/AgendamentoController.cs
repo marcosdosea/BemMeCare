@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize(Roles = "Administrador,Atendente,Profissional,Cliente")]
+    [AllowAnonymous]
     public class AgendamentoController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema
