@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace Core;
@@ -42,4 +42,6 @@ public partial class Estabelecimento
     public virtual ICollection<Profissional> Profissionals { get; set; } = new List<Profissional>();
 
     public virtual ICollection<Servico> Servicos { get; set; } = new List<Servico>();
+
+    public virtual ICollection<Pessoa> IdPessoas { get; set; } = new List<Pessoa>();
 }

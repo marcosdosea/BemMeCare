@@ -6,8 +6,17 @@ namespace BemMeCareWeb.Mappers;
 
 public static class ResponderAnamneseMapper
 {
-    public static ResponderAnamneseViewModel ToViewModel(this AnamneseServicoDTO anamnese)
+    public static ResponderAnamneseViewModel ToViewModel(
+        this IEnumerable<AnamneseServicoDTO> anamneses)
     {
-        return anamnese.Adapt<ResponderAnamneseViewModel>();
+        var listaAnamneses = anamneses.ToList();
+
+        return new ResponderAnamneseViewModel
+        {
+            NomeProfissional = listaAnamneses[0].NomeProfissional,
+            Formularios = listaAnamneses
+                .Select(anamnese => anamnese.Adapt<AnamneseServicoViewModel>())
+                .ToList()
+        };
     }
 }

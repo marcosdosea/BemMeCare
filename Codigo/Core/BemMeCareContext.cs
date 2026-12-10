@@ -70,7 +70,7 @@ public partial class BemMeCareContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("observacoes");
             entity.Property(e => e.PrecoFinal)
-                .HasPrecision(10)
+                .HasPrecision(8)
                 .HasColumnName("precoFinal");
             entity.Property(e => e.StatusAgendamento)
                 .HasComment("PE - PENDENTE\nCA - CANCELADO\nCO - COMPLETO\nSP - SINAL PAGO")
@@ -81,7 +81,7 @@ public partial class BemMeCareContext : DbContext
                 .HasColumnType("enum('MA','CA','FI')")
                 .HasColumnName("statusPagamento");
             entity.Property(e => e.ValorPagoSinal)
-                .HasPrecision(10)
+                .HasPrecision(8)
                 .HasColumnName("valorPagoSinal");
 
             entity.HasOne(d => d.IdPessoaClienteNavigation).WithMany(p => p.AgendamentoIdPessoaClienteNavigations)
@@ -113,7 +113,7 @@ public partial class BemMeCareContext : DbContext
             entity.Property(e => e.IdServico).HasColumnName("idServico");
             entity.Property(e => e.IdAgendamento).HasColumnName("idAgendamento");
             entity.Property(e => e.PrecoCobrado)
-                .HasPrecision(10)
+                .HasPrecision(8)
                 .HasColumnName("precoCobrado");
 
             entity.HasOne(d => d.IdAgendamentoNavigation).WithMany(p => p.Agendamentoservicos)
@@ -309,6 +309,27 @@ public partial class BemMeCareContext : DbContext
             entity.Property(e => e.Telefone)
                 .HasMaxLength(11)
                 .HasColumnName("telefone");
+
+            entity.HasMany(d => d.IdEstabelecimentos).WithMany(p => p.IdPessoas)
+                .UsingEntity<Dictionary<string, object>>(
+                    "Pessoaestabelecimento",
+                    r => r.HasOne<Estabelecimento>().WithMany()
+                        .HasForeignKey("IdEstabelecimento")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("fk_PessoaEstabelecimento_Estabelecimento2"),
+                    l => l.HasOne<Pessoa>().WithMany()
+                        .HasForeignKey("IdPessoa")
+                        .OnDelete(DeleteBehavior.ClientSetNull)
+                        .HasConstraintName("fk_PessoaEstabelecimento_Pessoa2"),
+                    j =>
+                    {
+                        j.HasKey("IdPessoa", "IdEstabelecimento").HasName("PRIMARY");
+                        j.ToTable("pessoaestabelecimento");
+                        j.HasIndex(new[] { "IdEstabelecimento" }, "fk_PessoaEstabelecimento_Estabelecimento2_idx");
+                        j.HasIndex(new[] { "IdPessoa" }, "fk_PessoaEstabelecimento_Pessoa2_idx");
+                        j.IndexerProperty<uint>("IdPessoa").HasColumnName("idPessoa");
+                        j.IndexerProperty<uint>("IdEstabelecimento").HasColumnName("idEstabelecimento");
+                    });
         });
 
         modelBuilder.Entity<Profissional>(entity =>
@@ -413,7 +434,7 @@ public partial class BemMeCareContext : DbContext
                 .HasColumnName("formAnamnese");
             entity.Property(e => e.PercentualSinal).HasColumnName("percentualSinal");
             entity.Property(e => e.Preco)
-                .HasPrecision(10)
+                .HasPrecision(8)
                 .HasColumnName("preco");
             entity.Property(e => e.QuandoPagarSinal)
                 .HasColumnType("enum('PRIMEIRO_AGENDAMENTO','TODO_AGENDAMENTO')")

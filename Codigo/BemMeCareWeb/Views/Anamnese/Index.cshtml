@@ -4,9 +4,41 @@
     ViewData["Title"] = "Serviços vinculados";
     var idProfissional = (uint)ViewBag.IdProfissional;
     var nomesServicos = (Dictionary<uint, string>)ViewBag.NomesServicos;
+    var idsVinculados = Model.Select(m => m.IdServico).ToHashSet();
+    var servicosDisponiveis = nomesServicos
+        .Where(s => !idsVinculados.Contains(s.Key))
+        .ToList();
+    var separadorDecimalServidor = System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/servicos-vinculados.css" asp-append-version="true" />
 }
 
 <h1>Serviços vinculados</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+}
+
+<form asp-action="AdicionarServico" method="post" class="d-flex align-items-center justify-content-between gap-3 my-3">
+    <input type="hidden" name="idProfissional" value="@idProfissional" />
+    <select name="idServico" class="form-select sv-select-servico" @(servicosDisponiveis.Any() ? "" : "disabled")>
+        @if (!servicosDisponiveis.Any())
+        {
+            <option value="0">Todos os serviços já estão vinculados</option>
+        }
+        else
+        {
+            @foreach (var servico in servicosDisponiveis)
+            {
+                <option value="@servico.Key">@servico.Value</option>
+            }
+        }
+    </select>
+    <button type="submit" class="btn btn-bmc-medio" @(servicosDisponiveis.Any() ? "" : "disabled")>Adicionar</button>
+</form>
 
 @if (!Model.Any())
 {
@@ -19,44 +51,115 @@
     var preco = item.Preco == 0
         ? "A definir"
         : item.Preco.ToString("C", new System.Globalization.CultureInfo("pt-BR"));
-    var exigeSinal = item.PercentualSinal == 0
-        ? "Nenhum atendimento"
-        : item.QuandoPagarSinal == "TODO_AGENDAMENTO" ? "Todos atendimentos" : "Primeiro atendimento";
+    var duracaoTexto = item.Duracao > 0 ? $"{item.Duracao} min" : "A definir";
+    var precoCulturaServidor = item.Preco.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+    var opcaoSinalAtual = item.PercentualSinal <= 0
+        ? "NENHUM"
+        : (item.QuandoPagarSinal == "TODO_AGENDAMENTO" ? "TODO_AGENDAMENTO" : "PRIMEIRO_AGENDAMENTO");
+    var percentualPadraoQuandoLigar = item.PercentualSinal <= 0 ? 50 : item.PercentualSinal;
 
-    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-start gap-3">
-        <div>
-            <div><strong>Nome:</strong> @nome</div>
-            <div><strong>Preço:</strong> @preco</div>
-        </div>
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="border rounded p-3 flex-grow-1 d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <div><strong>Nome:</strong> @nome</div>
 
-        <div class="d-flex flex-column gap-2">
-            <div class="d-flex align-items-center gap-2">
-                <form asp-action="AlterarExigencia" method="post" class="mb-0">
-                    <input type="hidden" name="IdProfissional" value="@item.IdProfissional" />
-                    <input type="hidden" name="IdServico" value="@item.IdServico" />
-                    <input type="hidden" name="ExigeAnamnese" value="@((!item.ExigeAnamnese).ToString().ToLower())" />
-                    <input class="form-check-input" type="checkbox" id="exige-@item.IdServico"
-                           checked="@item.ExigeAnamnese" onchange="this.form.submit()" />
-                    <label class="form-check-label" for="exige-@item.IdServico">Anamnese</label>
+                <div class="d-flex align-items-center gap-2">
+                    <span><strong>Preço:</strong> @preco</span>
+                    <a href="#" class="js-alternar-form"
+                       data-abrir="form-preco-@item.IdServico"
+                       data-fechar="form-duracao-@item.IdServico"
+                       title="Editar preço">✎</a>
+                </div>
+                <form id="form-preco-@item.IdServico" asp-action="EditarPreco" method="post"
+                      class="d-none mt-2 mb-2 d-flex align-items-center gap-2 js-form-preco"
+                      data-separador-servidor="@separadorDecimalServidor">
+                    <input type="hidden" name="idProfissional" value="@item.IdProfissional" />
+                    <input type="hidden" name="idServico" value="@item.IdServico" />
+                    <input type="hidden" name="duracao" value="@(item.Duracao > 0 ? item.Duracao : 30)" />
+                    <input type="hidden" name="preco" value="@precoCulturaServidor" />
+                    <div class="input-group input-group-sm sv-grupo-preco">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" inputmode="decimal" required
+                               class="form-control form-control-sm js-input-preco"
+                               value="@item.Preco.ToString("0.00", new System.Globalization.CultureInfo("pt-BR"))" />
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-bmc-medio">Salvar</button>
                 </form>
-                <a asp-action="Details" asp-route-idProfissional="@item.IdProfissional"
-                   asp-route-idServico="@item.IdServico" title="Ver anamnese">✎</a>
+
+                <div class="d-flex align-items-center gap-2 mt-1">
+                    <span><strong>Duração:</strong> @duracaoTexto</span>
+                    <a href="#" class="js-alternar-form"
+                       data-abrir="form-duracao-@item.IdServico"
+                       data-fechar="form-preco-@item.IdServico"
+                       title="Editar duração">✎</a>
+                </div>
+                <form id="form-duracao-@item.IdServico" asp-action="EditarPreco" method="post"
+                      class="d-none mt-2 d-flex align-items-center gap-2">
+                    <input type="hidden" name="idProfissional" value="@item.IdProfissional" />
+                    <input type="hidden" name="idServico" value="@item.IdServico" />
+                    <input type="hidden" name="preco" value="@precoCulturaServidor" />
+                    <div class="input-group input-group-sm sv-grupo-duracao">
+                        <input type="number" name="duracao" step="1" min="1" required
+                               class="form-control form-control-sm js-input-inteiro"
+                               value="@(item.Duracao > 0 ? item.Duracao : 30)" />
+                        <span class="input-group-text">min</span>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-bmc-medio">Salvar</button>
+                </form>
             </div>
 
-            <div class="d-flex gap-2">
-                <div>
-                    <small>Exige sinal?</small>
-                    <input type="text" class="form-control form-control-sm" value="@exigeSinal" disabled />
+            <div class="d-flex flex-column gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <form asp-action="AlterarExigencia" method="post" class="mb-0">
+                        <input type="hidden" name="IdProfissional" value="@item.IdProfissional" />
+                        <input type="hidden" name="IdServico" value="@item.IdServico" />
+                        <input type="hidden" name="ExigeAnamnese" value="@((!item.ExigeAnamnese).ToString().ToLower())" />
+                        <input class="form-check-input js-submit-ao-alterar" type="checkbox" id="exige-@item.IdServico"
+                               checked="@item.ExigeAnamnese" />
+                        <label class="form-check-label" for="exige-@item.IdServico">Anamnese</label>
+                    </form>
+                    <a asp-action="Details" asp-route-idProfissional="@item.IdProfissional"
+                       asp-route-idServico="@item.IdServico" title="Ver anamnese">✎</a>
                 </div>
-                <div>
-                    <small>% do sinal</small>
-                    <input type="text" class="form-control form-control-sm" value="@item.PercentualSinal.ToString("0.##")%" disabled />
-                </div>
+
+                <form asp-action="EditarSinal" method="post" class="d-flex gap-2 mb-0 align-items-end">
+                    <input type="hidden" name="idProfissional" value="@item.IdProfissional" />
+                    <input type="hidden" name="idServico" value="@item.IdServico" />
+                    <div>
+                        <small>Exige sinal?</small>
+                        <select name="quandoPagarSinal" class="form-select form-select-sm js-select-sinal"
+                                data-percentual-padrao="@percentualPadraoQuandoLigar">
+                            <option value="PRIMEIRO_AGENDAMENTO" selected="@(opcaoSinalAtual == "PRIMEIRO_AGENDAMENTO")">Primeiro atendimento</option>
+                            <option value="TODO_AGENDAMENTO" selected="@(opcaoSinalAtual == "TODO_AGENDAMENTO")">Todos atendimentos</option>
+                            <option value="NENHUM" selected="@(opcaoSinalAtual == "NENHUM")">Nenhum atendimento</option>
+                        </select>
+                    </div>
+                    <div class="sv-campo-percentual">
+                        <small>% do sinal</small>
+                        <div class="input-group input-group-sm">
+                            <input type="number" name="percentualSinal" step="1" min="0" max="100" required
+                                   class="form-control form-control-sm js-input-inteiro js-submit-ao-alterar"
+                                   data-maximo="100"
+                                   value="@item.PercentualSinal.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
+
+        <form asp-action="RemoverServico" method="post" class="mb-0">
+            <input type="hidden" name="idProfissional" value="@item.IdProfissional" />
+            <input type="hidden" name="idServico" value="@item.IdServico" />
+            <button type="submit" class="btn btn-link p-1 text-decoration-none" title="Remover serviço vinculado">🗑️</button>
+        </form>
     </div>
 }
 
-<div class="form-group position-fixed end-0 p-3 d-flex gap-2" style="bottom: 60px;">
+<div class="form-group position-fixed end-0 p-3 d-flex gap-2 sv-barra-voltar">
     <a asp-controller="Profissional" asp-action="Details" asp-route-id="@idProfissional" class="btn btn-bmc-medio">Voltar</a>
 </div>
+
+@section Scripts {
+    <script src="~/js/servicos-vinculados.js" asp-append-version="true"></script>
+}

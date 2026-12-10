@@ -1,0 +1,64 @@
+@model BemMeCareWeb.Models.EstabelecimentoPreferenciaViewModel
+
+@{
+    ViewData["Title"] = "Adicionar estabelecimento";
+}
+
+<main class="container py-4 preferencia-container">
+    <header class="mb-4">
+        <h2 class="fw-bold preferencia-titulo">Adicionar estabelecimento</h2>
+    </header>
+
+    <section class="text-center py-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 preferencia-validation-summary"></div>
+
+        @if (Model == null || Model.IdEstabelecimento == 0)
+        {
+            <nav class="mt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Voltar</a>
+            </nav>
+        }
+        else
+        {
+            <p class="mb-4 preferencia-subtitulo">@Model.NomeDono convidou você.</p>
+
+            <figure class="mx-auto mb-4 rounded-3 d-flex align-items-center justify-content-center overflow-hidden preferencia-avatar-lg">
+                @if (Model.Foto != null && Model.Foto.Length > 0)
+                {
+                    <img src="data:image/*;base64,@Convert.ToBase64String(Model.Foto)"
+                         alt="@Model.NomeEstabelecimento"
+                         class="w-100 h-100 object-fit-cover" />
+                }
+                else
+                {
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                         stroke="#6b1d2f" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"
+                         aria-label="Imagem não encontrada">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                }
+            </figure>
+
+            <h3 class="fw-bold mb-2 preferencia-titulo">@Model.NomeEstabelecimento</h3>
+            <p class="mb-1 small preferencia-subtitulo">@Model.Cidade - @Model.Estado</p>
+            <p class="mb-4 small preferencia-subtitulo">@Model.Rua</p>
+
+            <hr class="my-4 preferencia-divisor" />
+
+            <h4 class="fw-bold mb-2 preferencia-titulo">Deseja adicionar este estabelecimento?</h4>
+            <p class="mb-4 small preferencia-subtitulo">Ao adicionar, você poderá agendar serviços nesse estabelecimento</p>
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="IdEstabelecimento" />
+
+                <nav class="d-flex justify-content-center gap-3" aria-label="Confirmação de adição">
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4">Agora não</a>
+                    <button type="submit" class="btn fw-semibold px-4 btn-bemmecare-primary">Adicionar</button>
+                </nav>
+            </form>
+        }
+    </section>
+</main>

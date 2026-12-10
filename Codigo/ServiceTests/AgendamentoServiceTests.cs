@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.DTO;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
@@ -173,7 +173,7 @@ public class AgendamentoServiceTests
 
         var resultado = servico.GetHorariosDisponiveisProfissionalAgendamento(selecao, turnos, 1).ToList();
 
-        CollectionAssert.AreEqual(Horas("08:00", "10:30"), resultado);
+        CollectionAssert.AreEqual(Horas("08:00", "08:30", "10:30", "11:00"), resultado);
     }
 
     [TestMethod]
@@ -219,7 +219,7 @@ public class AgendamentoServiceTests
 
         var resultado = servico.GetHorariosDisponiveisProfissionalAgendamento(selecao, turnos, 1).ToList();
 
-        CollectionAssert.AreEqual(Horas("08:00", "09:30"), resultado);
+        CollectionAssert.AreEqual(Horas("08:00", "08:30", "09:30", "10:00"), resultado);
     }
 
     [TestMethod]
@@ -321,7 +321,7 @@ public class AgendamentoServiceTests
 
         var resultado = servico.GetHorariosDisponiveisProfissionalAgendamento(selecao, turnos, 1).ToList();
 
-        CollectionAssert.AreEqual(Horas("08:00", "09:00"), resultado);
+        CollectionAssert.AreEqual(Horas("08:00", "08:30", "09:00"), resultado);
     }
 
     [TestMethod]
@@ -332,7 +332,7 @@ public class AgendamentoServiceTests
 
         var resultado = servico.GetHorariosDisponiveisProfissionalAgendamento(selecao, turnos, 1).ToList();
 
-        CollectionAssert.AreEqual(Horas("08:00", "08:45", "09:30"), resultado);
+        CollectionAssert.AreEqual(Horas("08:00", "08:30", "09:00", "09:30"), resultado);
     }
 
     [TestMethod]
@@ -756,13 +756,14 @@ public class AgendamentoServiceTests
         };
     }
 
-    private static Profissional CriarProfissional(uint idPessoa, uint idEstabelecimento, bool ativo = true)
+    private static Profissional CriarProfissional(uint idPessoa, uint idEstabelecimento, bool ativo = true, uint duracaoIntervaloTempo = 30)
     {
         return new Profissional
         {
             IdPessoa = idPessoa,
             IdEstabelecimento = idEstabelecimento,
-            EstaAtivo = (sbyte)(ativo ? 1 : 0)
+            EstaAtivo = (sbyte)(ativo ? 1 : 0),
+            DuracaoIntervaloTempo = duracaoIntervaloTempo
         };
     }
 
@@ -931,5 +932,45 @@ public class AgendamentoServiceTests
             PrecoCobrado = preco
         });
         contexto.SaveChanges();
+    }
+
+    [TestMethod]
+    public void GetAllPreferencia_QuandoClientePossuiAgendamentos_DeveRetornarAgendamentosComStatus()
+    {
+        // Arrange
+        var agendamento = new Agendamento
+        {
+            Id = proximoIdAgendamento++,
+            IdPessoaCliente = IdCliente,
+            IdEstabelecimento = 1,
+            IdProfissional = IdProfissionalA,
+            DataHoraAtendimento = new DateTime(2026, 12, 10, 14, 0, 0),
+            DuracaoMinutos = 30,
+            PrecoFinal = 50.00m,
+            StatusAgendamento = "Agendado",
+            StatusPagamento = "Pendente"
+        };
+        contexto.Agendamentos.Add(agendamento);
+        contexto.SaveChanges();
+        AdicionarServicoAoAgendamento(agendamento.Id, IdServicoCorte, 50.00m);
+
+        // Act
+        var resultado = servico.GetAllPreferencia(IdCliente, 1).ToList();
+
+        // Assert
+        Assert.HasCount(1, resultado);
+        Assert.AreEqual("Agendado", resultado[0].Status);
+        Assert.AreEqual(50.00m, resultado[0].PrecoTotal);
+        Assert.AreEqual(1, resultado[0].Servicos.Count());
+    }
+
+    [TestMethod]
+    public void GetAllPreferencia_QuandoClienteNaoPossuiAgendamentos_DeveRetornarColecaoVazia()
+    {
+        // Act
+        var resultado = servico.GetAllPreferencia(IdOutroCliente, 1).ToList();
+
+        // Assert
+        Assert.IsEmpty(resultado);
     }
 }

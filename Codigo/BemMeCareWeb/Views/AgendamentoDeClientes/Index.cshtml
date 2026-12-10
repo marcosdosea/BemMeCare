@@ -116,6 +116,12 @@
                                             <button type="submit" class="btn btn-sm btn-outline-primary">Confirmar sinal</button>
                                         </form>
                                     }
+                                    @if (agendamento.StatusAgendamento is "PE" or "SP")
+                                    {
+                                        <a asp-controller="ExecutarProcedimento" asp-action="Atender"
+                                           asp-route-id="@agendamento.Id"
+                                           class="btn btn-sm btn-outline-success">Atender</a>
+                                    }
                                 </div>
                             </article>
                         }

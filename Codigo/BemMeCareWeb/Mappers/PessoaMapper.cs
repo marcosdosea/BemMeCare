@@ -14,8 +14,6 @@ public static class PessoaMapper
     public static Pessoa ToEntity(this PessoaViewModel pessoaViewModel)
     {
         var pessoa = pessoaViewModel.Adapt<Pessoa>();
-        if (pessoa.Cpf != null)
-            pessoa.Cpf = pessoa.Cpf.Replace(".", "").Replace("-", "");
         if (pessoa.Cep != null)
             pessoa.Cep = pessoa.Cep.Replace("-", "");
         return pessoa;

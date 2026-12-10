@@ -1,4 +1,4 @@
-﻿using Core;
+using Core;
 using Core.DTO;
 using Core.Service;
 using Microsoft.EntityFrameworkCore;
@@ -130,6 +130,30 @@ namespace Service
         }
 
         /// <summary>
+        /// Obtém todos os agendamentos realizados por um cliente em um estabelecimento.
+        /// </summary>
+        /// <param name="idPessoa">Id do cliente.</param>
+        /// <param name="idEstabelecimento">Id do estabelecimento acessado.</param>
+        /// <returns>Lista com informação de todos os agendamentos do cliente do estabelecimento acessado.</returns>
+        public IEnumerable<AgendamentoPreferenciaDTO> GetAllPreferencia(uint idPessoa, uint idEstabelecimento)
+        {
+            return context.Agendamentos
+                .AsNoTracking()
+                .Where(a => a.IdPessoaCliente == idPessoa && a.IdEstabelecimento == idEstabelecimento)
+                .Select(a => new AgendamentoPreferenciaDTO
+                {
+                    NomeProfissional = a.Profissional.IdPessoaNavigation.Nome,
+                    HorarioAtendimento = a.DataHoraAtendimento,
+                    PrecoTotal = a.PrecoFinal,
+                    DuracaoTotalEmMinutos = a.DuracaoMinutos,
+                    Status = a.StatusAgendamento,
+                    Servicos = a.Agendamentoservicos
+                        .Select(ass => ass.IdServicoNavigation.Nome)
+                        .ToList()
+                }).ToList();
+        }
+
+        /// <summary>
         /// Verifica se os serviços selecionados são válidos para o profissional e para o estabelecimento,
         /// além de verificar regras para impedir que nenhum serviço ou serviços duplicados sejam
         /// selecionados.
@@ -181,6 +205,19 @@ namespace Service
                 return [];
             }
 
+            var duracaoIntervaloTempo = context.Profissionals
+                .AsNoTracking()
+                .Where(p => p.IdPessoa == selecao.IdProfissional && p.IdEstabelecimento == idEstabelecimento)
+                .Select(p => p.DuracaoIntervaloTempo)
+                .FirstOrDefault();
+
+            if (duracaoIntervaloTempo == 0)
+            {
+                return [];
+            }
+
+            var passo = TimeSpan.FromMinutes(duracaoIntervaloTempo);
+
             var inicioDoDia = data.ToDateTime(TimeOnly.MinValue);
             var fimDoDia = inicioDoDia.AddDays(1);
 
@@ -219,7 +256,7 @@ namespace Service
                         inicio = limiteMinimo.Value;
                     }
 
-                    for (var t = inicio; t + duracao <= livreFim; t += duracao)
+                    for (var t = inicio; t + duracao <= livreFim; t += passo)
                     {
                         horarios.Add(TimeOnly.FromDateTime(t));
                     }

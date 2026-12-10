@@ -40,7 +40,6 @@ public class ResponderAnamneseService : IResponderAnamneseService
         var idsServicos = agendamento.Agendamentoservicos
             .Select(item => item.IdServico)
             .ToList();
-
         if (idsServicos.Count == 0)
         {
             return [];

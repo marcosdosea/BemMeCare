@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using System.Globalization;
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Atendente,Profissional")]
     public class AgendamentoDeClientesController : Controller
     {
         private const uint IdEstabelecimentoProvisorio = 1;
@@ -107,7 +109,7 @@ namespace BemMeCareWeb.Controllers
         {
             if (idProfissional == 0 || idServico == 0 || data.Date < DateTime.Today)
             {
-                TempData["ErrorMessage"] = "Escolha o serviço, o profissional e uma data válida.";
+                TempData["ErrorMessage"] = "Escolha o serviÃ§o, o profissional e uma data vÃ¡lida.";
                 return RedirectToAction(nameof(Create));
             }
 
@@ -149,7 +151,7 @@ namespace BemMeCareWeb.Controllers
         {
             if (idProfissional == 0 || idServico == 0 || dataHoraAtendimento == default)
             {
-                TempData["ErrorMessage"] = "Selecione um horário válido.";
+                TempData["ErrorMessage"] = "Selecione um horÃ¡rio vÃ¡lido.";
                 return RedirectToAction(nameof(Create));
             }
 
@@ -209,7 +211,7 @@ namespace BemMeCareWeb.Controllers
             {
                 ModelState.AddModelError(
                     nameof(viewModel.NomeCliente),
-                    "Não encontramos uma pessoa com esse nome e telefone. Cadastre a pessoa antes de criar o agendamento.");
+                    "NÃ£o encontramos uma pessoa com esse nome e telefone. Cadastre a pessoa antes de criar o agendamento.");
                 return RetornarResumo(viewModel);
             }
 
@@ -392,7 +394,7 @@ namespace BemMeCareWeb.Controllers
                 return (
                     inicio,
                     fim,
-                    $"{inicio.ToString("dd MMM", cultura)} – {fim.AddDays(-1).ToString("dd MMM yyyy", cultura)}");
+                    $"{inicio.ToString("dd MMM", cultura)} â€“ {fim.AddDays(-1).ToString("dd MMM yyyy", cultura)}");
             }
 
             return (

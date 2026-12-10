@@ -3,18 +3,21 @@
 <h1>Anamneses do agendamento</h1>
 <p>Serviços de @Model.NomeProfissional</p>
 
-<section class="border rounded p-3 mb-3">
-    <h2 class="h5">@Model.NomeServico</h2>
-    @if (Model.UrlFormulario.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
-         Model.UrlFormulario.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
-    {
-        <a href="@Model.UrlFormulario"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="btn btn-bmc-medio">Clique para responder</a>
-    }
-    else
-    {
-        <p class="text-muted mb-0">O link da anamnese não está disponível.</p>
-    }
-</section>
+@foreach (var formulario in Model.Formularios)
+{
+    <section class="border rounded p-3 mb-3">
+        <h2 class="h5">@formulario.NomeServico</h2>
+        @if (formulario.UrlFormulario.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+             formulario.UrlFormulario.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            <a href="@formulario.UrlFormulario"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-bmc-medio">Clique para responder</a>
+        }
+        else
+        {
+            <p class="text-muted mb-0">O link da anamnese não está disponível.</p>
+        }
+    </section>
+}

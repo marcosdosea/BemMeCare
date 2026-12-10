@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Authorization;
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
@@ -5,9 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [Authorize(Roles = "Administrador,Profissional")]
     public class HorarioController : Controller
     {
-        // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema
+        // ID provisÃ³rio que depois serÃ¡ obtido automaticamente pelo usuÃ¡rio logado no sistema
         private const uint IdEstabelecimentoProvisorio = 1;
         private readonly IHorarioService horarioService;
         private readonly IPessoaService? pessoaService;

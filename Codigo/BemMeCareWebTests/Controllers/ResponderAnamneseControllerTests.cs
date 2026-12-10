@@ -21,37 +21,46 @@ public class ResponderAnamneseControllerTests
     }
 
     [TestMethod]
-    public void Index_QuandoFormularioEstaDisponivel_DeveExibirDadosDoServico()
+    public void Index_QuandoAgendamentoPossuiVariosFormularios_DeveExibirTodos()
     {
         responderAnamneseServiceMock
             .Setup(service => service.GetByAgendamento(100, 1, 1))
-            .Returns(new AnamneseServicoDTO
-            {
-                IdServico = 10,
-                NomeServico = "Corte",
-                NomeProfissional = "Profissional",
-                UrlFormulario = "https://forms.gle/corte"
-            });
+            .Returns([
+                new AnamneseServicoDTO
+                {
+                    IdServico = 10,
+                    NomeServico = "Corte",
+                    NomeProfissional = "Profissional",
+                    UrlFormulario = "https://forms.gle/corte"
+                },
+                new AnamneseServicoDTO
+                {
+                    IdServico = 11,
+                    NomeServico = "Escova",
+                    NomeProfissional = "Profissional",
+                    UrlFormulario = "https://forms.gle/escova"
+                }
+            ]);
 
         var resultado = controller.Index(100);
 
         var viewResult = Assert.IsInstanceOfType<ViewResult>(resultado);
         var viewModel = Assert.IsInstanceOfType<ResponderAnamneseViewModel>(viewResult.Model);
-        Assert.AreEqual(10u, viewModel.IdServico);
-        Assert.AreEqual("Corte", viewModel.NomeServico);
         Assert.AreEqual("Profissional", viewModel.NomeProfissional);
-        Assert.AreEqual("https://forms.gle/corte", viewModel.UrlFormulario);
+        Assert.AreEqual(2, viewModel.Formularios.Count);
+        Assert.AreEqual(10u, viewModel.Formularios.First().IdServico);
+        Assert.AreEqual(11u, viewModel.Formularios.Last().IdServico);
         responderAnamneseServiceMock.Verify(
             service => service.GetByAgendamento(100, 1, 1),
             Times.Once);
     }
 
     [TestMethod]
-    public void Index_QuandoFormularioNaoEstaDisponivel_DeveRetornarNotFound()
+    public void Index_QuandoNaoHaFormulariosDisponiveis_DeveRetornarNotFound()
     {
         responderAnamneseServiceMock
             .Setup(service => service.GetByAgendamento(100, 1, 1))
-            .Returns((AnamneseServicoDTO?)null);
+            .Returns([]);
 
         var resultado = controller.Index(100);
 

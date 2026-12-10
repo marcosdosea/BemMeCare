@@ -18,15 +18,17 @@ public class ResponderAnamneseController : Controller
 
     public IActionResult Index(uint idAgendamento)
     {
-        var anamnese = responderAnamneseService.GetByAgendamento(
+        var anamneses = responderAnamneseService.GetByAgendamento(
             idAgendamento,
             IdPessoaClienteProvisorio,
-            IdEstabelecimentoProvisorio);
-        if (anamnese == null)
+            IdEstabelecimentoProvisorio)
+            .ToList();
+
+        if (anamneses.Count == 0)
         {
             return NotFound();
         }
 
-        return View(anamnese.ToViewModel());
+        return View(anamneses.ToViewModel());
     }
 }

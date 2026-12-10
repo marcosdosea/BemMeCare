@@ -36,4 +36,10 @@ public interface IAgendamentoDeClientesService
     void Cancel(uint id, uint idEstabelecimento);
 
     void ConfirmarSinal(uint id, uint idEstabelecimento);
+
+    ExecutarProcedimentoDTO? GetHistoricoCliente(uint idAgendamento, uint idEstabelecimento);
+
+    bool InserirObservacao(uint id, uint idEstabelecimento, string observacoes);
+
+    bool ConcluirAgendamento(uint id, uint idEstabelecimento);
 }

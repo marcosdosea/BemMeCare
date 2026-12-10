@@ -1,0 +1,96 @@
+﻿@model BemMeCareWeb.Models.ExecutarProcedimentoViewModel
+
+@{
+    ViewData["Title"] = "Atendimento";
+    var dataAgenda = Model.DataHoraAtendimento.ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/listagem.css" asp-append-version="true" />
+}
+
+<div style="width: 75%; margin: auto;">
+    @if (TempData["SuccessMessage"] is string mensagemSucesso)
+    {
+        <div class="alert alert-success" role="alert">@mensagemSucesso</div>
+    }
+    @if (TempData["ErrorMessage"] is string mensagemErro)
+    {
+        <div class="alert alert-danger" role="alert">@mensagemErro</div>
+    }
+
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <h1 class="mb-1">@Model.NomeCliente</h1>
+            <div style="color: #6B1025; font-weight: 500;">@Model.NomesServicos</div>
+            <small class="text-muted">@Model.DataHoraAtendimento.ToString("dd/MM/yyyy HH:mm")</small>
+        </div>
+
+        <div class="d-flex flex-column align-items-end gap-2">
+            @foreach (var anamnese in Model.Anamneses)
+            {
+                <a href="@anamnese.Link" target="_blank" rel="noopener noreferrer" class="btn btn-bmc-medio">
+                    @(Model.Anamneses.Count == 1 ? "Anamnese" : $"Anamnese - {anamnese.NomeServico}")
+                </a>
+            }
+        </div>
+    </div>
+
+    <form asp-action="Registrar" method="post" class="mb-4">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="IdAgendamento" />
+
+        <div class="form-group">
+            <label asp-for="Anotacao" class="control-label"></label>
+            <textarea asp-for="Anotacao" class="form-control" rows="4" maxlength="100"
+                      style="background-color: #FFF7F0;"></textarea>
+            <span asp-validation-for="Anotacao" class="text-danger"></span>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+            <a asp-controller="AgendamentoDeClientes" asp-action="Index"
+               asp-route-data="@dataAgenda" asp-route-visualizacao="dia"
+               class="btn btn-bmc-medio">Voltar</a>
+            <input type="submit" value="Registrar" class="btn btn-bmc-medio" />
+        </div>
+    </form>
+
+    @if (!Model.Historico.Any())
+    {
+        <p class="text-center text-muted my-4">Nenhum atendimento anterior.</p>
+    }
+    else
+    {
+        <table class="mb-5">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Serviço</th>
+                    <th>Anotações</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Historico)
+                {
+                    <tr>
+                        <td>@item.Data.ToString("dd/MM/yyyy")</td>
+                        <td>@item.Servicos</td>
+                        <td>@item.Anotacao</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="form-group position-fixed end-0 p-3 d-flex gap-2" style="bottom: 60px;">
+        <form asp-action="Finalizar" asp-route-id="@Model.IdAgendamento" method="post" class="mb-0">
+            <input type="submit" value="Finalizar atendimento" class="btn btn-bmc-medio" />
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
