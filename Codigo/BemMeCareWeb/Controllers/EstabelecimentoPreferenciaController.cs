@@ -1,10 +1,12 @@
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
+    [AllowAnonymous]
     public class EstabelecimentoPreferenciaController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema

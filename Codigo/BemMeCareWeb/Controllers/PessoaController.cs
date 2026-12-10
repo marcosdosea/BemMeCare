@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize]
+    [AllowAnonymous]
     public class PessoaController : Controller
     {
         private readonly IPessoaService pessoaService;
