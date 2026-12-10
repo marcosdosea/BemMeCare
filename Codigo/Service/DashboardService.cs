@@ -236,15 +236,15 @@ namespace Service
             {
                 "GENERO" or "GÊNERO" => queryBase
                     .GroupBy(p => p.Genero)
-                    .Select(g => new DashboardItemDTO { Label = g.Key, Quantidade = g.Count() })
+                    .Select(g => new DashboardItemDTO { Label = g.Key!, Quantidade = g.Count() })
                     .ToList(),
                 "SEXUALIDADE" => queryBase
                     .GroupBy(p => p.Sexualidade)
-                    .Select(g => new DashboardItemDTO { Label = g.Key, Quantidade = g.Count() })
+                    .Select(g => new DashboardItemDTO { Label = g.Key!, Quantidade = g.Count() })
                     .ToList(),
                 "COR" => queryBase
                     .GroupBy(p => p.Cor)
-                    .Select(g => new DashboardItemDTO { Label = g.Key, Quantidade = g.Count() })
+                    .Select(g => new DashboardItemDTO { Label = g.Key!, Quantidade = g.Count() })
                     .ToList(),
                 _ => throw new ArgumentException("Filtro demográfico inválido. Use Gênero, Sexualidade ou Cor.")
             };

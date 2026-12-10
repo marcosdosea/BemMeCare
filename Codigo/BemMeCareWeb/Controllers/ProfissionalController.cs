@@ -201,7 +201,7 @@ namespace BemMeCareWeb.Controllers
         {
             var cpfSomenteNumeros = new string(cpf.Where(char.IsDigit).ToArray());
             return pessoaService.GetAll()
-                .FirstOrDefault(pessoa => new string(pessoa.Cpf.Where(char.IsDigit).ToArray()) == cpfSomenteNumeros);
+                .FirstOrDefault(pessoa => new string(pessoa.Cpf!.Where(char.IsDigit).ToArray()) == cpfSomenteNumeros);
         }
     }
 }
