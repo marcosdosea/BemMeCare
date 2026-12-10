@@ -69,4 +69,27 @@ public class ResponderAnamneseControllerTests
             service => service.GetByAgendamento(100, 1, 1),
             Times.Once);
     }
+
+    [TestMethod]
+    public void Index_QuandoEstabelecimentoEhInformado_DeveBuscarAnamneseNesseEstabelecimento()
+    {
+        responderAnamneseServiceMock
+            .Setup(service => service.GetByAgendamento(100, 1, 2))
+            .Returns([
+                new AnamneseServicoDTO
+                {
+                    IdServico = 10,
+                    NomeServico = "Corte",
+                    NomeProfissional = "Profissional",
+                    UrlFormulario = "https://forms.gle/corte"
+                }
+            ]);
+
+        var resultado = controller.Index(100, 2);
+
+        Assert.IsInstanceOfType<ViewResult>(resultado);
+        responderAnamneseServiceMock.Verify(
+            service => service.GetByAgendamento(100, 1, 2),
+            Times.Once);
+    }
 }

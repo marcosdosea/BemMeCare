@@ -16,6 +16,7 @@ public class EstabelecimentoPreferenciaControllerTests
     private Mock<IEstabelecimentoService> estabelecimentoServiceMock = null!;
     private Mock<IAgendamentoService> agendamentoServiceMock = null!;
     private Mock<IPessoaService> pessoaServiceMock = null!;
+    private Mock<IResponderAnamneseService> responderAnamneseServiceMock = null!;
     private EstabelecimentoPreferenciaController controller = null!;
 
     [TestInitialize]
@@ -24,6 +25,7 @@ public class EstabelecimentoPreferenciaControllerTests
         estabelecimentoServiceMock = new Mock<IEstabelecimentoService>();
         agendamentoServiceMock = new Mock<IAgendamentoService>();
         pessoaServiceMock = new Mock<IPessoaService>();
+        responderAnamneseServiceMock = new Mock<IResponderAnamneseService>();
 
         pessoaServiceMock
             .Setup(service => service.Get(10))
@@ -40,15 +42,25 @@ public class EstabelecimentoPreferenciaControllerTests
         estabelecimentoServiceMock
             .Setup(service => service.Get(999))
             .Returns((Estabelecimento?)null);
+        estabelecimentoServiceMock
+            .Setup(service => service.Get(2))
+            .Returns(new Estabelecimento { Id = 2, Nome = "Outro estabelecimento" });
 
         agendamentoServiceMock
             .Setup(service => service.GetAllPreferencia(idClienteEsperado, 1))
             .Returns(ObterAgendamentosDeTeste());
+        responderAnamneseServiceMock
+            .Setup(service => service.GetIdsAgendamentosComAnamnese(
+                It.IsAny<IEnumerable<uint>>(),
+                It.IsAny<uint>(),
+                It.IsAny<uint>()))
+            .Returns([]);
 
         controller = new EstabelecimentoPreferenciaController(
             estabelecimentoServiceMock.Object,
             agendamentoServiceMock.Object,
-            pessoaServiceMock.Object);
+            pessoaServiceMock.Object,
+            responderAnamneseServiceMock.Object);
     }
 
     [TestMethod]
@@ -112,6 +124,7 @@ public class EstabelecimentoPreferenciaControllerTests
         Assert.AreEqual("Salão Bem Me Care", model.NomeEstabelecimento);
         Assert.HasCount(1, model.Agendamentos);
         Assert.AreEqual("Agendado", model.Agendamentos.First().Status);
+        Assert.IsEmpty(model.IdsAgendamentosComAnamnese);
 
         estabelecimentoServiceMock.Verify(service => service.Get(1), Times.Once);
         agendamentoServiceMock.Verify(
@@ -132,6 +145,88 @@ public class EstabelecimentoPreferenciaControllerTests
         agendamentoServiceMock.Verify(
             service => service.GetAllPreferencia(It.IsAny<uint>(), It.IsAny<uint>()),
             Times.Never);
+    }
+
+    [TestMethod]
+    public void Details_QuandoAgendamentoPossuiAnamnese_DeveLiberarAcessoAoFormulario()
+    {
+        responderAnamneseServiceMock
+            .Setup(service => service.GetIdsAgendamentosComAnamnese(
+                It.Is<IEnumerable<uint>>(ids => ids.Contains(25u)),
+                idClienteEsperado,
+                1))
+            .Returns([25]);
+
+        var resultado = controller.Details(1);
+
+        var model = Assert.IsInstanceOfType<EstabelecimentoPreferenciaDetailsViewModel>(
+            Assert.IsInstanceOfType<ViewResult>(resultado).Model);
+        Assert.IsTrue(model.IdsAgendamentosComAnamnese.Contains(25));
+        responderAnamneseServiceMock.Verify(
+            service => service.GetIdsAgendamentosComAnamnese(
+                It.Is<IEnumerable<uint>>(ids => ids.Contains(25u)),
+                idClienteEsperado,
+                1),
+            Times.Once);
+    }
+
+    [TestMethod]
+    public void Details_QuandoAgendamentoEstaCancelado_NaoDeveBuscarAnamnese()
+    {
+        agendamentoServiceMock
+            .Setup(service => service.GetAllPreferencia(idClienteEsperado, 1))
+            .Returns([
+                new AgendamentoPreferenciaDTO
+                {
+                    IdAgendamento = 25,
+                    Status = "CA"
+                }
+            ]);
+
+        var resultado = controller.Details(1);
+
+        var model = Assert.IsInstanceOfType<EstabelecimentoPreferenciaDetailsViewModel>(
+            Assert.IsInstanceOfType<ViewResult>(resultado).Model);
+        Assert.IsEmpty(model.IdsAgendamentosComAnamnese);
+        responderAnamneseServiceMock.Verify(
+            service => service.GetIdsAgendamentosComAnamnese(
+                It.IsAny<IEnumerable<uint>>(),
+                It.IsAny<uint>(),
+                It.IsAny<uint>()),
+            Times.Never);
+    }
+
+    [TestMethod]
+    public void Details_QuandoEstabelecimentoNaoEhUm_DeveValidarAnamneseNoEstabelecimentoSelecionado()
+    {
+        agendamentoServiceMock
+            .Setup(service => service.GetAllPreferencia(idClienteEsperado, 2))
+            .Returns([
+                new AgendamentoPreferenciaDTO
+                {
+                    IdAgendamento = 25,
+                    Status = "PE"
+                }
+            ]);
+        responderAnamneseServiceMock
+            .Setup(service => service.GetIdsAgendamentosComAnamnese(
+                It.Is<IEnumerable<uint>>(ids => ids.Contains(25u)),
+                idClienteEsperado,
+                2))
+            .Returns([25]);
+
+        var resultado = controller.Details(2);
+
+        var model = Assert.IsInstanceOfType<EstabelecimentoPreferenciaDetailsViewModel>(
+            Assert.IsInstanceOfType<ViewResult>(resultado).Model);
+        Assert.AreEqual(2u, model.IdEstabelecimento);
+        Assert.IsTrue(model.IdsAgendamentosComAnamnese.Contains(25));
+        responderAnamneseServiceMock.Verify(
+            service => service.GetIdsAgendamentosComAnamnese(
+                It.Is<IEnumerable<uint>>(ids => ids.Contains(25u)),
+                idClienteEsperado,
+                2),
+            Times.Once);
     }
 
     [TestMethod]
@@ -305,6 +400,7 @@ public class EstabelecimentoPreferenciaControllerTests
         [
             new AgendamentoPreferenciaDTO
             {
+                IdAgendamento = 25,
                 NomeProfissional = "Ana Paula",
                 Servicos = ["Corte", "Escova"],
                 PrecoTotal = 120.00m,
