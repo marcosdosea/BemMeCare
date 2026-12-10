@@ -959,6 +959,7 @@ public class AgendamentoServiceTests
 
         // Assert
         Assert.HasCount(1, resultado);
+        Assert.AreEqual(agendamento.Id, resultado[0].IdAgendamento);
         Assert.AreEqual("Agendado", resultado[0].Status);
         Assert.AreEqual(50.00m, resultado[0].PrecoTotal);
         Assert.AreEqual(1, resultado[0].Servicos.Count());

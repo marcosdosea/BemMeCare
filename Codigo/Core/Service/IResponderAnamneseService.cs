@@ -13,4 +13,9 @@ public interface IResponderAnamneseService
         uint idAgendamento,
         uint idPessoaCliente,
         uint idEstabelecimento);
+
+    IEnumerable<uint> GetIdsAgendamentosComAnamnese(
+        IEnumerable<uint> idsAgendamentos,
+        uint idPessoaCliente,
+        uint idEstabelecimento);
 }

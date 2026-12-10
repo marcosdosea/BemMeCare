@@ -14,15 +14,18 @@ namespace BemMeCareWeb.Controllers
         private readonly IEstabelecimentoService estabelecimentoService;
         private readonly IAgendamentoService agendamentoService;
         private readonly IPessoaService pessoaService;
+        private readonly IResponderAnamneseService responderAnamneseService;
 
         public EstabelecimentoPreferenciaController(
             IEstabelecimentoService estabelecimentoService,
             IAgendamentoService agendamentoService,
-            IPessoaService pessoaService)
+            IPessoaService pessoaService,
+            IResponderAnamneseService responderAnamneseService)
         {
             this.estabelecimentoService = estabelecimentoService;
             this.agendamentoService = agendamentoService;
             this.pessoaService = pessoaService;
+            this.responderAnamneseService = responderAnamneseService;
         }
 
         // GET: EstabelecimentoPreferenciaController
@@ -45,12 +48,23 @@ namespace BemMeCareWeb.Controllers
                 return NotFound();
             }
 
-            var agendamentos = agendamentoService.GetAllPreferencia(idClienteProvisorio, id);
+            var agendamentos = agendamentoService.GetAllPreferencia(idClienteProvisorio, id).ToList();
+            var idsAgendamentosElegiveis = agendamentos
+                .Where(agendamento => agendamento.Status != "CA")
+                .Select(agendamento => agendamento.IdAgendamento)
+                .ToArray();
+            var idsAgendamentosComAnamnese = idsAgendamentosElegiveis.Length == 0
+                ? []
+                : responderAnamneseService.GetIdsAgendamentosComAnamnese(
+                    idsAgendamentosElegiveis,
+                    idClienteProvisorio,
+                    id).ToHashSet();
             var viewModel = new EstabelecimentoPreferenciaDetailsViewModel
             {
                 IdEstabelecimento = estabelecimento.Id,
                 NomeEstabelecimento = estabelecimento.Nome,
-                Agendamentos = agendamentos
+                Agendamentos = agendamentos,
+                IdsAgendamentosComAnamnese = idsAgendamentosComAnamnese
             };
 
             return View(viewModel);

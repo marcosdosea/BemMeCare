@@ -58,6 +58,16 @@
                                         Cancelar
                                     </button>
                                 }
+                                @if (Model.IdsAgendamentosComAnamnese.Contains(agendamento.IdAgendamento))
+                                {
+                                    <a asp-controller="ResponderAnamnese"
+                                       asp-action="Index"
+                                       asp-route-idAgendamento="@agendamento.IdAgendamento"
+                                       asp-route-idEstabelecimento="@Model.IdEstabelecimento"
+                                       class="btn btn-sm px-3 btn-bemmecare-primary">
+                                        Responder anamnese
+                                    </a>
+                                }
                             </div>
                         </div>
                     </article>
