@@ -2,6 +2,8 @@
 using BemMeCareWeb.Mappers;
 using BemMeCareWeb.Models;
 using Core.Service;
+using Core.Identity.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers
@@ -11,11 +13,19 @@ namespace BemMeCareWeb.Controllers
     {
         private readonly IEstabelecimentoService estabelecimentoService;
         private readonly IPessoaService pessoaService;
+        private readonly UserManager<UsuarioIdentity> userManager;
+        private readonly SignInManager<UsuarioIdentity> signInManager;
 
-        public EstabelecimentoController(IEstabelecimentoService estabelecimentoService, IPessoaService pessoaService)
+        public EstabelecimentoController(
+            IEstabelecimentoService estabelecimentoService,
+            IPessoaService pessoaService,
+            UserManager<UsuarioIdentity> userManager,
+            SignInManager<UsuarioIdentity> signInManager)
         {
             this.estabelecimentoService = estabelecimentoService;
             this.pessoaService = pessoaService;
+            this.userManager = userManager;
+            this.signInManager = signInManager;
         }
 
         // GET: EstabelecimentoController
@@ -57,7 +67,38 @@ namespace BemMeCareWeb.Controllers
 
                 var estabelecimento = EstabelecimentoMapper.ToEntity(estabelecimentoViewModel);
                 estabelecimento.IdPessoa = pessoa.Id;
+
+                if (string.IsNullOrWhiteSpace(pessoa.IdIdentity))
+                {
+                    ModelState.AddModelError(string.Empty, "A Pessoa responsável pelo estabelecimento não possui uma conta Identity vinculada.");
+                    return View(estabelecimentoViewModel);
+                }
+
+                var usuario = userManager.FindByIdAsync(pessoa.IdIdentity).GetAwaiter().GetResult();
+                if (usuario == null)
+                {
+                    ModelState.AddModelError(string.Empty, "Não foi encontrada a conta Identity vinculada à Pessoa responsável pelo estabelecimento.");
+                    return View(estabelecimentoViewModel);
+                }
+
                 estabelecimentoService.Create(estabelecimento);
+
+                if (!userManager.IsInRoleAsync(usuario, "Administrador").GetAwaiter().GetResult())
+                {
+                    var resultadoRole = userManager.AddToRoleAsync(usuario, "Administrador").GetAwaiter().GetResult();
+                    if (!resultadoRole.Succeeded)
+                    {
+                        var erros = string.Join("; ", resultadoRole.Errors.Select(erro => erro.Description));
+                        throw new InvalidOperationException(
+                            $"O estabelecimento foi criado, mas não foi possível atribuir a role Administrador: {erros}");
+                    }
+
+                    if (userManager.GetUserId(User) == usuario.Id)
+                    {
+                        signInManager.RefreshSignInAsync(usuario).GetAwaiter().GetResult();
+                    }
+                }
+
                 return RedirectToAction(nameof(Index));
             }
             return View(estabelecimentoViewModel);

@@ -1,9 +1,16 @@
 ﻿using BemMeCareWeb.Controllers;
 using BemMeCareWeb.Models;
 using Core;
+using Core.Identity.Data;
 using Core.Service;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Moq;
+using System.Security.Claims;
 
 namespace BemMeCareWebTests.Controllers;
 
@@ -12,6 +19,8 @@ public class EstabelecimentoControllerTests
 {
     private Mock<IEstabelecimentoService> estabelecimentoServiceMock = null!;
     private Mock<IPessoaService> pessoaServiceMock = null!;
+    private Mock<UserManager<UsuarioIdentity>> userManagerMock = null!;
+    private Mock<SignInManager<UsuarioIdentity>> signInManagerMock = null!;
     private EstabelecimentoController controller = null!;
 
     [TestInitialize]
@@ -21,7 +30,39 @@ public class EstabelecimentoControllerTests
         pessoaServiceMock = new Mock<IPessoaService>();
         pessoaServiceMock
             .Setup(service => service.GetAll())
-            .Returns([new Pessoa { Id = 1 }]);
+            .Returns([new Pessoa { Id = 1, IdIdentity = "identity-user" }]);
+
+        var userStore = new Mock<IUserStore<UsuarioIdentity>>();
+        userManagerMock = new Mock<UserManager<UsuarioIdentity>>(
+            userStore.Object,
+            Options.Create(new IdentityOptions()),
+            Mock.Of<IPasswordHasher<UsuarioIdentity>>(),
+            Array.Empty<IUserValidator<UsuarioIdentity>>(),
+            Array.Empty<IPasswordValidator<UsuarioIdentity>>(),
+            Mock.Of<ILookupNormalizer>(),
+            new IdentityErrorDescriber(),
+            Mock.Of<IServiceProvider>(),
+            Mock.Of<ILogger<UserManager<UsuarioIdentity>>>());
+
+        var usuario = new UsuarioIdentity { Id = "identity-user" };
+        userManagerMock
+            .Setup(manager => manager.FindByIdAsync(usuario.Id))
+            .ReturnsAsync(usuario);
+        userManagerMock
+            .Setup(manager => manager.IsInRoleAsync(usuario, "Administrador"))
+            .ReturnsAsync(false);
+        userManagerMock
+            .Setup(manager => manager.AddToRoleAsync(usuario, "Administrador"))
+            .ReturnsAsync(IdentityResult.Success);
+
+        signInManagerMock = new Mock<SignInManager<UsuarioIdentity>>(
+            userManagerMock.Object,
+            Mock.Of<IHttpContextAccessor>(),
+            Mock.Of<IUserClaimsPrincipalFactory<UsuarioIdentity>>(),
+            Options.Create(new IdentityOptions()),
+            Mock.Of<ILogger<SignInManager<UsuarioIdentity>>>(),
+            Mock.Of<IAuthenticationSchemeProvider>(),
+            Mock.Of<IUserConfirmation<UsuarioIdentity>>());
 
         estabelecimentoServiceMock
             .Setup(service => service.GetAll())
@@ -37,7 +78,9 @@ public class EstabelecimentoControllerTests
 
         controller = new EstabelecimentoController(
             estabelecimentoServiceMock.Object,
-            pessoaServiceMock.Object);
+            pessoaServiceMock.Object,
+            userManagerMock.Object,
+            signInManagerMock.Object);
     }
 
     [TestMethod]
@@ -200,6 +243,9 @@ public class EstabelecimentoControllerTests
 
         estabelecimentoServiceMock.Verify(
             service => service.Create(It.IsAny<Estabelecimento>()),
+            Times.Once);
+        userManagerMock.Verify(
+            manager => manager.AddToRoleAsync(It.IsAny<UsuarioIdentity>(), "Administrador"),
             Times.Once);
     }
 
