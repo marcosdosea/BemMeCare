@@ -8,7 +8,7 @@ using Core.DTO;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize(Roles = "Administrador,Profissional")]
+    [AllowAnonymous]
     public class ExecutarProcedimentoController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema

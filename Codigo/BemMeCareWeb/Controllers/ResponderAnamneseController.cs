@@ -1,9 +1,11 @@
 using BemMeCareWeb.Mappers;
 using Core.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BemMeCareWeb.Controllers;
 
+[AllowAnonymous]
 public class ResponderAnamneseController : Controller
 {
     private const uint IdEstabelecimentoProvisorio = 1;

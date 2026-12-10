@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize(Roles = "Administrador")]
+    [AllowAnonymous]
     public class ProfissionalController : Controller
     {
         // ID provisório que depois será obtido automaticamente pelo usuário logado no sistema

@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace BemMeCareWeb.Controllers
 {
-    [Authorize(Roles = "Administrador,Atendente,Profissional")]
+    [AllowAnonymous]
     public class AgendamentoDeClientesController : Controller
     {
         private const uint IdEstabelecimentoProvisorio = 1;
